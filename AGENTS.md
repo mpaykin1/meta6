@@ -1,3 +1,6 @@
+## PLAYGAMA С ПЕРВОГО ДНЯ (правило владельца, 01.12.2026)
+Требования Playgama проверяются с первой версии каждой игры, а не только перед заливкой: в начале работы читать свежий `get_game_checklist`; с первой сборки — Bridge, сохранения только через `bridge.storage` (или обёртка), английский по умолчанию, ничего извне, управление телефон/ПК, экран любой формы. Лимиты: архив ≤ 300 МБ, память при запуске < 2 ГБ — при 200+ МБ или 1,3+ ГБ **сразу предупредить владельца** (`node scripts/playgama-limit.mjs <папка>`). Звук-кодом (п. 3.3.2) владельцу не напоминать — переделывать звук только если игра попала в основной каталог Playgama. Полное правило: [PLAYGAMA_S_PERVOGO_DNYA.md](rules/07-publikaciya-playgama/PLAYGAMA_S_PERVOGO_DNYA.md).
+
 ## ТЕЛЕФОН БЕЗ ТОРМОЗОВ (правило владельца, 24.11.2026)
 После тормозов Bullet Car 1.2 на Playgama: в каждой игре не больше 4 ламп и ни одной выключенной лампы в сцене (остальной свет — светящиеся спрайты/emissive/bloom), сцена рисуется 1 раз за кадр (зеркала и второй вид — маленькие и редко), ≤150 отрисовок и ≤150 000 треугольников, ≤64 КБ геометрии и ≤128 КБ текстур в видеокарту за кадр (лес и холмы — в шейдере, не пересылать каждый кадр), без теней в реальном времени и попиксельной работы процессора. Проверяет бот `scripts/telefon-bez-tormozov.mjs` в каждом PR с игрой; на Playgama — только с «ИТОГ: PASS». Полное правило и замены: [TELEFON_BEZ_TORMOZOV.md](rules/05-proizvoditelnost-i-razvitie/TELEFON_BEZ_TORMOZOV.md).
 
@@ -152,6 +155,7 @@ _удержание игроков, реклама, сохранения_
 
 - [RETENTION.md](rules/07-publikaciya-playgama/RETENTION.md) — удержание игроков на Playgama: R1–R11
 - [PLAYGAMA_RETENTION.md](rules/07-publikaciya-playgama/PLAYGAMA_RETENTION.md) — RETENTION — полный разбор R1–R11
+- [PLAYGAMA_S_PERVOGO_DNYA.md](rules/07-publikaciya-playgama/PLAYGAMA_S_PERVOGO_DNYA.md) — **PLAYGAMA С ПЕРВОГО ДНЯ (01.12.2026):** требования Playgama с первой сборки; предупреждать владельца у лимита 300 МБ / 2 ГБ; про звук не напоминать
 
 ## 08. Правила отдельных игр — [rules/08-pravila-otdelnyh-igr/](rules/08-pravila-otdelnyh-igr/)
 
