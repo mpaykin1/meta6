@@ -282,8 +282,9 @@ kbd { font-family: var(--font-ui); font-size: 13px; color: var(--paper); padding
 }
 
 /* OBSERVER V5 EDITOR: exact original island Three.js, deliberately no second canvas. */
-html,body{position:fixed!important;inset:0!important;width:100%;height:100%;height:100dvh!important;overflow:hidden!important;overscroll-behavior:none}
-body{touch-action:none}#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+html,body{position:fixed!important;inset:0!important;width:100%;height:100%;margin:0;padding:0;overflow:hidden!important;overscroll-behavior:none}
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#v5Menu .v5-controls{touch-action:pan-y}
 #hud,.hud,.tools,.touch,#scrTitle,#scrPause,#scrEnd{display:none!important}
 #v5Menu{position:fixed;right:max(11px,env(safe-area-inset-right));top:max(9px,env(safe-area-inset-top));z-index:30;
  max-width:min(95vw,360px);font:13px/1.4 "Pixelify Sans",system-ui,sans-serif;color:#f8eec8;touch-action:manipulation}
@@ -2138,7 +2139,18 @@ addEventListener('keyup', (e) => {
   if (e.code === 'Space') onJumpRelease();
   if (isAtkKey(e.code)) setAttack('key', keys.has('KeyJ') || keys.has('KeyK'));
 });
-addEventListener('blur', () => { keys.clear(); onJumpRelease(); releaseAll(); mouseMask = 0; drag.active = false; });
+function resetCanvasInput() {
+  const ids = [touch.stickId, touch.camId];
+  touch.stickId = touch.camId = null;
+  touch.vx = touch.vy = 0;
+  $('stick').classList.remove('on');
+  for (const id of ids) if (id !== null && canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
+  keys.clear(); onJumpRelease(); releaseAll(); mouseMask = 0; drag.active = false;
+  rig.spin = rig.pspin = 0;
+}
+addEventListener('blur', resetCanvasInput);
+addEventListener('orientationchange', resetCanvasInput);
+document.addEventListener('visibilitychange', () => { if (document.hidden) resetCanvasInput(); });
 
 function orbitBy(dx, dy, sens, now) {
   const yv = -dx * sens, pv = dy * sens * 0.7;
@@ -2161,14 +2173,18 @@ function cursorAim(e) { aim.cx = e.clientX; aim.cy = e.clientY; aim.cursorT = 3.
 canvas.addEventListener('pointerdown', (e) => {
   if (G.state === 'title' && e.pointerType === 'touch') return;
   if (e.pointerType === 'touch' && G.state === 'play') {
-    if (e.clientX < innerWidth * 0.5 && touch.stickId === null) {
+    if (e.cancelable) e.preventDefault();
+    const left = e.clientX < canvas.getBoundingClientRect().left + canvas.clientWidth * 0.5;
+    // The visible V7 joystick is the sole movement owner on mobile.
+    if (left && document.body.classList.contains('v7-touch')) return;
+    if (left && touch.stickId === null) {
       touch.stickId = e.pointerId; touch.sx = e.clientX; touch.sy = e.clientY; touch.vx = touch.vy = 0;
       const st = $('stick'); st.style.left = `${e.clientX}px`; st.style.top = `${e.clientY}px`; st.classList.add('on');
       $('knob').style.transform = 'translate(0px, 0px)';
-    } else if (touch.camId === null) {
+    } else if (!left && touch.camId === null) {
       touch.camId = e.pointerId; touch.cx = e.clientX; touch.cy = e.clientY; drag.t = e.timeStamp; drag.vy = drag.vp = 0;
     }
-    canvas.setPointerCapture(e.pointerId);
+    if (e.pointerId === touch.stickId || e.pointerId === touch.camId) canvas.setPointerCapture(e.pointerId);
     return;
   }
   if (e.pointerType !== 'touch') {
@@ -2198,11 +2214,13 @@ canvas.addEventListener('pointermove', (e) => {
 });
 function endPointer(e) {
   if (e.pointerId === touch.stickId) { touch.stickId = null; touch.vx = touch.vy = 0; $('stick').classList.remove('on'); }
-  else if (e.pointerId === touch.camId) { touch.camId = null; rig.spin = clamp(drag.vy, -3, 3); rig.pspin = clamp(drag.vp, -1.5, 1.5); }
-  else if (e.pointerType !== 'touch') mouseButtons(e.type === 'pointercancel' ? { buttons: 0, pointerId: e.pointerId } : e);
+  else if (e.pointerId === touch.camId) { touch.camId = null; const cancelled = e.type !== 'pointerup'; rig.spin = cancelled ? 0 : clamp(drag.vy, -3, 3); rig.pspin = cancelled ? 0 : clamp(drag.vp, -1.5, 1.5); }
+  else if (e.pointerType !== 'touch') mouseButtons(e.type !== 'pointerup' ? { buttons: 0, pointerId: e.pointerId } : e);
 }
 canvas.addEventListener('pointerup', endPointer);
 canvas.addEventListener('pointercancel', endPointer);
+canvas.addEventListener('lostpointercapture', endPointer);
+canvas.addEventListener('touchmove', e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
 canvas.addEventListener('wheel', (e) => {
   e.preventDefault();
   rig.distT = clamp(rig.distT * (1 + Math.sign(e.deltaY) * 0.09), 5.5, 20);

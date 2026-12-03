@@ -69,13 +69,16 @@ function create({native,onBuild,onSwap}){
  });
  for(const evt of ["pointerup","pointercancel","lostpointercapture"])build.addEventListener(evt,e=>{if(shootId!==e.pointerId)return;eat(e);shootId=null;native.mobileShootRelease?.()});
  swap.addEventListener("pointerdown",e=>{eat(e);native.mobileSwap();onSwap?.()});
- function release(){moveId=null;attackId=null;shootId=null;native.mobileShootRelease?.();native.mobileRelease();zero();action.classList.remove("is-pressed")}
+ function release(){const held=[[stick,moveId],[action,attackId],[build,shootId]];moveId=null;attackId=null;shootId=null;for(const [el,id] of held){if(id!==null&&el.hasPointerCapture(id))el.releasePointerCapture(id)}native.mobileShootRelease?.();native.mobileRelease();zero();action.classList.remove("is-pressed")}
  const hide=()=>{if(document.hidden)release()};
  document.addEventListener("visibilitychange",hide);
  root.addEventListener("blur",release);
+ root.addEventListener("orientationchange",release);
+ const suppressTouch=e=>{if(e.cancelable)e.preventDefault()};
+ hud.addEventListener("touchmove",suppressTouch,{passive:false});
  return Object.freeze({enabled:true,isMobile:enabled,ui:hud,release,
   get counters(){return{pressCount,buildCount,moveCount}},
-  dispose(){release();document.removeEventListener("visibilitychange",hide);root.removeEventListener("blur",release);
+  dispose(){release();document.removeEventListener("visibilitychange",hide);root.removeEventListener("blur",release);root.removeEventListener("orientationchange",release);hud.removeEventListener("touchmove",suppressTouch);
     hud.remove();document.body.classList.remove("v7-touch")}})
 }
 root.ObserverMobileControls=Object.freeze({create,isMobile:enabled});
