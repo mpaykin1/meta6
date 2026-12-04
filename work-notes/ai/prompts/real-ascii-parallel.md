@@ -1,3 +1,5 @@
+> **ВНИМАНИЕ (Claude, 04.12.2026): этот промпт больше НЕ ЗАПУСКАТЬ.** Файл оставлен только как описание участков (что именно сделать в участке). Кто, в каком порядке и какой полосой (GPT / Codex) берёт участки — решает единая доска https://github.com/mpaykin1/skills/blob/main/conveyor/DOSKA.md . Запускать: ChatGPT — https://github.com/mpaykin1/meta6-lab/blob/main/automation/prompts/ASCII_GPT.md , Codex — https://github.com/mpaykin1/meta6-lab/blob/main/automation/prompts/ASCII_CODEX.md .
+
 # Промпт для ChatGPT: Real ASCII — параллельная работа без дублей
 
 Один и тот же текст можно запускать сразу в 20 (и больше) чатах ОДНОВРЕМЕННО и повторно сколько угодно раз. Каждый запуск сам находит свободный участок, занимает его и делает. Заменяет промпт real-ascii-finish.md (тот больше не запускать).
