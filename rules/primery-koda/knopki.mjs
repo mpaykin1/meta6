@@ -16,6 +16,7 @@ export class HoldGuard {
   constructor() { this.reset(); }
   reset() { this.slot = null; this.time = 0; this.fired = false; }
   press(slot) { this.slot = slot; this.time = 0; this.fired = false; }
+  release() { if (this.slot && this.slot.hold) this.reset(); } // быстрый тап обычного действия не теряется
   progress() { return this.slot && this.slot.hold ? Math.min(1, this.time / this.slot.hold) : 0; }
   update(dt, currentSlot, game) {
     if (!this.slot || this.fired) return false;

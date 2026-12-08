@@ -28,5 +28,5 @@
 
 ```
 node rules/primery-koda/test.mjs     # кнопки + 3 игры × 4 прогона × 8 кругов
-node rules/primery-koda/mutate.mjs   # 8 порч кода, все должны быть пойманы
+node rules/primery-koda/mutate.mjs   # 9 порч кода, все должны быть пойманы
 ```

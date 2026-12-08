@@ -45,7 +45,7 @@ const trick = [ // берётся первая подходящая строка
   { when: g => g.hero.canRoll,  icon: 'roll', run: g => g.roll() },
 ];
 const guard = new HoldGuard();
-bindPress(button, { down: () => guard.press(pickAction(trick, game)), up: () => guard.reset() });
+bindPress(button, { down: () => guard.press(pickAction(trick, game)), up: () => guard.release() });
 
 function everyFrame(dt) {
   const slot = pickAction(trick, game);

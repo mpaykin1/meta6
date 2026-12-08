@@ -7,6 +7,7 @@ import path from 'node:path';
 const MUTATIONS = [
   ['hold-ignored', 'knopki.mjs', 'if (this.time < (this.slot.hold || 0)) return false;', ''],
   ['hold-carries-over', 'knopki.mjs', 'if (this.slot !== currentSlot) { this.reset(); return false; }', ''],
+  ['fast-tap-lost', 'knopki.mjs', 'if (this.slot && this.slot.hold) this.reset();', 'this.reset();'],
   ['aim-at-peaceful', 'knopki.mjs', 'if (!unit.hostile && angle > 0.4) continue;', ''],
   ['slow-fires-early', 'knopki.mjs', 'if (slow && (this.drag !== null || this.time < 0.16)) return null;', ''],
   ['same-traitor', 'syuzhet.mjs', '(this.state.circle - 1) % this.plot.traitors.length', '0'],

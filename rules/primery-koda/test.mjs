@@ -24,6 +24,13 @@ assert.equal(cut, 1, 'удержание запускает один раз');
 guard.press(slots[0]); guard.update(0.1, slots[0]); guard.update(1, slots[1]); guard.update(1, slots[0]);
 assert.equal(cut, 1, 'палец с прошлой ситуации не переносится');
 
+let jumps = 0;
+const jump = { when: () => true, run: () => jumps++ };
+guard.press(jump); guard.release(); guard.update(0.01, jump); guard.update(0.01, jump);
+assert.equal(jumps, 1, 'тап короче кадра срабатывает ровно один раз');
+guard.press(slots[0]); guard.release(); guard.update(1, slots[0]);
+assert.equal(cut, 1, 'отпустил раньше времени — опасное не сработало');
+
 // Движется туда, куда тянешь: для любого носа и любой стороны джойстика
 for (let h = 0; h < 12; h++) {
   for (let a = 0; a < 12; a++) {
