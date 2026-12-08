@@ -26,6 +26,6 @@ for (const [name, make] of Object.entries(WORLDS)) {
   assert.ok(scene.groups.length < 60, 'много вызовов отрисовки'); assert.ok(phone <= 180000, `${name}: тяжело для телефона`);
   assert.ok(Number.isFinite(groundHeight(scene, 5, 5)));
 }
-assert.deepEqual(Object.keys(MOTION).filter(m => !motions.has(m)), [], 'движения без дела');
-assert.deepEqual(Object.keys(LOOK).filter(l => !looks.has(l)), [], 'поверхности без дела');
+assert.deepEqual(Object.keys(MOTION).filter(m => !motions.has(m) && !['walker', 'spark'].includes(m)), [], 'движения без дела');
+assert.deepEqual(Object.keys(LOOK).filter(l => !looks.has(l) && l !== 'blend'), [], 'поверхности без дела');
 console.log(`Движений ${motions.size}, поверхностей ${looks.size}. ВСЁ ИСПОЛЬЗУЕТСЯ`);

@@ -9,13 +9,13 @@ export const MOTION = {
   sea: 18, banner: 19, fire: 20, web: 21, rock: 22,
   ember: 30, smoke: 31, snow: 32, dust: 33, firefly: 34, mist: 35, rain: 36,
   flock: 40, school: 41, herd: 42, stream: 43, jelly: 44, belt: 45, kelp: 46, fleet: 47, vortex: 48, butterfly: 49,
-  ground: 50, sunward: 51, leap: 52, firework: 37, splash: 38,
+  ground: 50, sunward: 51, leap: 52, firework: 37, splash: 38, walker: 53, spark: 39,
 };
 // Живые поверхности: 1–19 из атласа, остальное для новых миров.
 export const LOOK = {
   plain: 0, leaf: 1, water: 2, lava: 3, ice: 4, sand: 5, cloth: 6, metal: 7, flame: 8, portal: 9, rune: 10, glowLeaf: 11,
   snow: 12, wetRock: 13, waterfall: 14, web: 15, stone: 16, flicker: 17, meadow: 18, seabed: 19,
-  windows: 20, street: 21, soft: 22, streak: 23, light: 24, cloud: 25, aurora: 26, wing: 27, bloom: 28, fish: 29, halo: 30, beam: 31,
+  windows: 20, street: 21, soft: 22, streak: 23, light: 24, cloud: 25, aurora: 26, wing: 27, bloom: 28, fish: 29, halo: 30, beam: 31, blend: 32,
 };
 
 // Атлас бликов: две ячеистые картинки, считаются один раз при запуске.
@@ -67,6 +67,8 @@ uniform float t, lens, uL, uWater, uHill, uRiver, uFog, uLight, uStars, uRidge, 
 uniform vec2 res; uniform vec3 eye, fw, rt, up, uHaze, uTop, uSun, uSunCol; uniform vec4 uHero, uWind; uniform vec2 uFocus; uniform int look;
 uniform vec3 uTint, uMoon, uSunAt; uniform float uNight, uMoonOn, uDisc;
 uniform sampler2D uCausticAtlas, uWaves;
+// Карта смешанных миров (игра «Смешай миры»): A — что было, B — что принесли. Каналы: море, песок, снег, лава.
+uniform float uMix; uniform sampler2D uMapA, uMapB; const float MAP=192.;
 // ---- функции атласа без изменений ----
 float lsCaustic(vec2 p,float t,vec2 flow,float scale){
   vec2 q=p*scale; vec2 wob=.035*vec2(sin(q.y*6.2+t*.8),cos(q.x*5.7-t*.65));
@@ -124,7 +126,12 @@ float fb(vec2 p){return .55*raNoise(p)+.28*raNoise(p*2.03+7.)+.12*raNoise(p*4.17
 // ---- земля, одинаковая для травы, стад и камеры (копия в groundHeight ниже) ----
 float rowCurve(float x){return 5.*sin(x*.035)+2.*sin(x*.081);} // ряды цветов плавно изгибаются
 float riverD(vec2 p){float z=p.y-6.*sin(p.x*.05)-3.*sin(p.x*.13);return abs(mod(z+80.,160.)-80.);}
+float mixH(vec2 p){
+  vec4 A=textureLod(uMapA,p/MAP+.5,0.), B=textureLod(uMapB,p/MAP+.5,0.); float wet=dot(A,vec4(B.x+0.,B.x,B.x,0.))+A.w*B.w+A.z*B.w*.95; // море, озеро, полынья, лава, горячий источник
+  float hill=(textureLod(uWaves,p*.012,0.).b-.4)*1.5+(textureLod(uWaves,p*.05,0.).b-.5)*.4; return mix(-2.2,.65+max(0.,hill)*smoothstep(.1,.0,wet),smoothstep(.68,.32,wet));
+}
 float groundH(vec2 p){
+  if(uMix>.5)return mixH(p);
   float h=uHill*(.5*sin(p.x*.11+sin(p.y*.07)*1.3)+.3*cos(p.y*.17-p.x*.05)+.2*sin(p.x*.23+p.y*.19));
   return uRiver>.5?mix(-1.7,h+1.2,smoothstep(3.,15.,riverD(p))):h;
 }
@@ -175,9 +182,10 @@ vec4 project(vec3 p){
 
 const VERTEX = COMMON + `
 layout(location=0) in vec4 p; layout(location=1) in vec4 i0; layout(location=2) in vec4 i1;
-uniform int mode, place; uniform vec3 c0, c1, c2; uniform float uPatch, uFrom, uTo, uShadow;
+uniform int mode, place; uniform vec3 c0, c1, c2; uniform float uPatch, uFrom, uTo, uShadow; uniform vec4 uBase, uTopW; uniform float uRim;
 // Высота нарисованной земли (треугольники сетки), чтобы ноги и тени касались её точно.
 float meshH(vec2 p){
+  if(uMix>.5)return groundH(p);
   vec2 g=floor(p/4.)*4., f=(p-g)/4.; float a=groundH(g), d=groundH(g+4.);
   return f.y>f.x?a+f.y*(groundH(g+vec2(0,4))-a)+f.x*(d-groundH(g+vec2(0,4))):a+f.x*(groundH(g+vec2(4,0))-a)+f.y*(d-groundH(g+vec2(4,0)));
 }
@@ -200,10 +208,10 @@ vec3 flockAt(vec3 o,float s,float g,float R,float T,float high,float flat_){
 }
 void main(){
   vec3 v=p.xyz*i0.w, a=i0.xyz; float h=clamp(p.w,0.,1.), f, s=i1.y, scale=i0.w, str=i1.z, ext=i1.w;
-  seed=s; gust=0.; life=1.; rest=p.xyz; uv=look==31?p.ww:p.xy; float T=t*uSpeed; bool bill=mode>=30&&mode<=38;
+  seed=s; gust=0.; life=1.; rest=p.xyz; uv=look==31?p.ww:p.xy; float T=t*uSpeed; bool bill=mode>=30&&mode<=39;
   if(mode==50){ // земля и вода — одна неподвижная сетка
     // Узлы всегда в одних и тех же точках мира (шаг 4 и 40), поэтому холмы и берега не плывут.
-    float cell=p.w>.5?40.:4.; vec2 g=p.xz+floor(eye.xz/cell+.5)*cell;
+    float cell=p.w>.5?40.:uMix>.5?1.5:4.; vec2 g=p.xz+floor((uMix>.5?uFocus:eye.xz)/cell+.5)*cell;
     world=vec3(g.x,max(groundH(g),uWater)-p.w*.4,g.y); rest=world; color=c0; gl_Position=project(world); return;
   }
   if(mode!=40&&mode!=41&&mode!=45&&!bill)v.xz=rot(i1.x)*v.xz;
@@ -224,9 +232,12 @@ void main(){
   if(uTo>0.)v*=1.-smoothstep(uTo*.75,uTo,length(a.xz-eye.xz));
   if(uFrom>0.)v*=smoothstep(uFrom*.75,uFrom,length(a.xz-eye.xz)); // простые дальние цветы рядом не нужны
   vec3 wi=raWind(a.xz,T,uWind.xy,uWind.z,uWind.w); gust=wi.z;
-  if(place==1||place==5){float g=mode==1||mode==51||bill?groundH(a.xz):meshH(a.xz); if(mode==42)g=max(g,uWater-.25); else v*=step(uWater+.08,g); a.y+=g;}
+  if(place==1||place==5||(uMix>.5&&place==6)){float g=mode==1||mode==51||bill?groundH(a.xz):meshH(a.xz); if(mode==42||mode==53)g=max(g,uWater-.25); else v*=step(uWater+.08,g); a.y+=g;}
   if(place==3||place==4)a.y+=uWater;
   if(place==4)v*=smoothstep(-.5,-1.6,groundH(a.xz)-uWater); // киты и лодки не заходят на острова
+  if(uMix>.5&&uBase.x>=0.){ // вещь живёт только в своей смеси миров
+    vec2 q=a.xz/MAP+.5; v*=smoothstep(uRim,uRim+.25,dot(textureLod(uMapA,q,0.),uBase)*dot(textureLod(uMapB,q,0.),uTopW));
+  }
   vec2 away=a.xz-uHero.xy; float near_=exp(-dot(away,away)*uHero.z)*uHero.w; // касание или герой рядом
   float ff=sin(a.x*.6+a.z*.7+T*1.65+s*6.28), gg=sin(a.z*1.9-a.x*.48+T*2.7+s*10.);
   // ---- 17 движений атласа ----
@@ -272,12 +283,13 @@ void main(){
     if(k==4){a.y+=q*2.5*ext; a.x+=sin(q*6.+s*15.)*.5; a.z+=cos(q*6.+s*15.)*.5;}
     if(k==5){a.y+=q*1.5*ext; a.x+=q*3.; a.z+=q*1.5; v*=1.+q;}
     if(k==6){a.y-=q*7.*ext; a.x+=q*1.1; v.x*=.07;}
-    if(k==4)v*=uNight; // светлячки только ночью
+    if(k==9){life=.5; gust=str;} // искра, место которой задаёт игра
+    if(k==4&&uMix<.5)v*=uNight; // светлячки только ночью
     if(k==7){ // салют: ракета, вспышка, падающие искры
       float g=ext, pe=T*.17+raHash(vec2(g,5.)), n=floor(pe), q2=fract(pe), b=max(0.,q2-.22)/.78;
       vec3 c=vec3(uFocus.x+50.*(raHash(vec2(g,n))-.5),20.+16.*raHash(vec2(n,g+2.)),uFocus.y+50.*(raHash(vec2(n+4.,g))-.5));
       a=q2<.22?vec3(c.x,c.y*q2/.22,c.z)-vec3(0,s*1.6,0):c+i0.xyz*str*(1.-exp(-b*5.))-vec3(0,b*b*9.,0);
-      life=q2<.22?.5:mix(.5,1.,b); v*=uNight*(q2<.22?.5:1.-b*.6);
+      life=q2<.22?.5:mix(.5,1.,b); v*=smoothstep(uMix*.6,1.,uNight)*(q2<.22?.5:1.-b*.6);
     }
     bool lie=false;
     if(k==8){ // брызги: те же фаза и путь, что у кита. Выпрыгнул — фонтан, нырнул — корона капель и круг пены
@@ -304,6 +316,7 @@ void main(){
     float q=T*(2.+abs(str)*1.1)+s*40.; v.x+=scale*h*.34*sin(q+sign(p.z)*1.57+sign(p.x)*.9); a.y+=abs(sin(q*.5))*ext*scale;
     v.xy=rot(.07*ext*sin(q))*v.xy; if(str<0.)v.x=-v.x; a.z+=sign(away.y+.01)*near_*3.;
   }
+  if(mode==53){float q=T*(5.+scale)+s*40.; v=p.xyz*scale; v.x+=scale*h*.34*str*sin(q+sign(p.z)*1.57+sign(p.x)*.9); v.xz=rot(i1.x)*v.xz; a.y+=abs(sin(q*.5))*.07*str*scale;} // идёт туда, куда ведёт игра
   if(mode==52){ // дельфины и киты выпрыгивают дугой
     float q=T*1.1*(6./(4.+scale*2.))+s*40.; v.y+=scale*h*.3*sin(q*3.); v.xy=rot(.75*cos(q))*v.xy; a.y+=ext*scale*(sin(q)-.35);
   }
@@ -346,7 +359,7 @@ void main(){
 
 const FRAGMENT = COMMON + `
 in vec3 world, rest, color; in float gust, life; flat in float seed; in vec2 uv; out vec4 o;
-uniform sampler2D glyphs; uniform vec3 c0, c1, c2; uniform float uPatch, uGlow, uGround, uShadow;
+uniform sampler2D glyphs; uniform vec3 c0, c1, c2; uniform float uPatch, uGlow, uGround, uShadow; uniform vec4 uRing; uniform vec3 uRingCol, uPal[16];
 vec3 hue(float h){return clamp(abs(fract(h+vec3(0,.667,.333))*6.-3.)-1.,0.,1.);}
 // Буквенная штриховка атласа. Размер ступенями, поэтому рисунок не плывёт при движении камеры.
 float inkAt(vec2 q,float cell){vec2 g=q/cell; float id=floor(raHash(floor(g))*12.); return texture(glyphs,vec2((id+fract(g.x))/12.,fract(g.y))).r;}
@@ -365,10 +378,29 @@ void main(){
     float a=look==23?pow(max(0.,1.-abs(uv.x)*2.),2.)*.4:pow(max(0.,1.-length(uv)*2.),2.);
     if(look==22&&uGlow<.5){vec2 k=uv*4.4+seed*19.-t*vec2(.05,.03); k+=.17*vec2(sin(k.y*2.7+t*.31),cos(k.x*3.1-t*.27)); a*=1.6*smoothstep(.16,.72,fb(k));} // клубы из «Зимнего экспресса»
     if(uPatch<-1.5){float l=length(uv)*2.; a=gust>1.5?smoothstep(1.,.7,l)*smoothstep(.15,.75,l)*smoothstep(.38,.62,fb(world.xz*2.2+seed*9.)):smoothstep(1.,.25,l)*.8;} // капли чёткие, пена кольцом
+    if(uMix>.5&&uPatch>90.)a*=gust; // яркость искры задаёт игра
     a*=sin(life*3.14159)*uGlow*exp(-D*uFog*.6); if(a<.004)discard; o=vec4(uGlow<.5||uPatch<-1.5?color*uTint*min(1.,uLight):color,a); return;
   }
   bool land=look==18||look==28||look==5||look==12||look==13||look==19||look==21; float gh=0.;
   vec3 N=normalize(cross(dFdx(world),dFdy(world))); if(dot(N,V)<0.)N=-N;
+  if(look==32){ // земля, на которой встречаются миры
+    vec2 p=world.xz, uw=p/MAP+.5; vec4 A=texture(uMapA,uw), B=texture(uMapB,uw); float h=groundH(p), fog=exp(-D*uFog), ring=0.; vec3 c=vec3(0), n=vec3(0,1,0); float glow_=0.;
+    for(int b=0;b<4;b++)for(int k=0;k<4;k++)c+=A[b]*B[k]*uPal[k*4+b];
+    if(h<uWater){
+      float lava=smoothstep(.35,.65,A.w*B.w/(A.w*B.w+dot(A.xyz,vec3(B.x))+A.z*B.w+.001)), spring=A.z*B.w, depth=uWater-h; n=waterNormal(p,t,vec2(.06,.09));
+      vec3 w=mix(vec3(.1,.62,.66),vec3(.03,.24,.44),1.-exp(-depth*.7)); w=mix(w,vec3(.3,.86,.82),smoothstep(.2,.7,spring)); w+=vec3(.6,.95,.95)*lightNet(p+n.xz*2.,t,vec2(.02))*exp(-depth*.35)*.55;
+      vec3 R=reflect(-V,n); R.y=abs(R.y)+.02; R=normalize(R); w=mix(w*uTint*uLight,skyAt(R,0.),.08+.5*pow(1.-max(dot(V,n),0.),4.)); w+=uSunCol*pow(max(dot(R,uSun),0.),120.)*.9; w=mix(w,vec3(.95),lsShoreFoam(depth*.6+.11*sin(t*1.7+p.y*.6),p,t,vec2(.02),.17)*.85);
+      float e=smoothstep(.12,.56,lsCaustic(p+(texture(uWaves,p*.05).rg-.5)*5.,t,vec2(.02,-.10),.14)); vec3 l=mix(vec3(.62,.07,.01),vec3(1.,.4,.04),smoothstep(.0,.7,e+.5*raNoise(p*.35-t*.15)))+vec3(1.,.7,.2)*pow(e,3.)*.9; l=mix(l,vec3(1.,.75,.3),exp(-depth*3.)*.6);
+      c=mix(w,l,lava); glow_=lava;
+    }else{
+      n=normalize(vec3(h-groundH(p+vec2(.6,0)),.6,h-groundH(p+vec2(0,.6)))); float f=fb(p*.9), sand=B.y*A.y, snow=B.z*(A.z+A.x), hot=B.w*(A.x+A.y*.7);
+      c*=.78+.4*f; c*=1.+sand*.13*sin(p.x*2.6+p.y*1.1+f*7.); c+=snow*.16*step(.93,raNoise(p*7.))+B.y*A.w*(.5+.5*sin(vec3(0,2,4)+p.x*.6+p.y*.4+t*.8))*.35; // блеск снега, радуга стекла
+      float cr=texture(uCausticAtlas,p*.11).r; c=mix(c,vec3(.85,.96,1.),B.z*A.x*smoothstep(.45,.8,cr)*.7); c+=vec3(1.,.34,.05)*hot*smoothstep(.5,.85,cr)*(.75+.25*sin(t*2.+p.x)); // трещины льда, жар в камне
+      c*=uTint*uLight*(.5+.6*max(dot(n,uSun),0.)); c+=vec3(1.,.36,.08)*exp(-max(0.,h-uWater)*3.)*A.w*B.w*1.4; c*=mix(.72,1.,smoothstep(0.,.35,h-uWater));
+    }
+    float l=length(p-uRing.xy), an=atan(p.y-uRing.y,p.x-uRing.x); ring=uRing.w*(smoothstep(.35,.0,abs(l-uRing.z))*step(.35,fract(an*3.8197+t*.4))+.16*smoothstep(uRing.z,uRing.z*.2,l)); c=mix(c,uRingCol*1.25,clamp(ring,0.,1.));
+    c=mix(uHaze,c,mix(fog,1.,glow_*.4)); o=vec4(pow(max(c,0.),vec3(.91)),1.); return;
+  }
   if(uGround>.5){ // берег — точная линия высоты, одинаковая в каждом кадре
     gh=groundH(world.xz); if(land==(gh<uWater))discard;
     N=land?normalize(vec3(gh-groundH(world.xz+vec2(.5,0)),.5,gh-groundH(world.xz+vec2(0,.5)))):vec3(0,1,0);
@@ -567,7 +599,7 @@ export function create(canvas) {
     const f = norm(target.map((x, i) => x - eye[i])), r = norm(cross(f, [0, 1, 0])), u = cross(r, f), s = scene;
     gl.useProgram(o.p);
     const key = norm(s.sun), one = { uNight: s.night ?? 1, uMoonOn: s.moonOn || 0, uDisc: s.disc ?? 1, t: time, lens: canvas.width < canvas.height ? 1.15 : 1.6, uWater: s.water ?? -99, uHill: s.hill,
-      uRiver: s.river ? 1 : 0, uFog: s.fog, uLight: s.light, uStars: s.stars || 0, uRidge: s.ridge ?? 1 };
+      uRiver: s.river ? 1 : 0, uFog: s.fog, uLight: s.light, uStars: s.stars || 0, uRidge: s.ridge ?? 1, uMix: s.map ? 1 : 0 };
     for (const k in one) gl.uniform1f(o.at(k), one[k]);
     const three = { eye, fw: f, rt: r, up: u, uHaze: s.haze, uTop: s.top, uSun: key, uSunCol: s.sunColor, uTint: s.tint || [1, 1, 1],
       uMoon: norm(s.moon || [0, 0.3, 1]), uSunAt: norm(s.sunAt || s.sun) };
@@ -575,7 +607,8 @@ export function create(canvas) {
     gl.uniform2fv(o.at('uFocus'), focus || [eye[0], eye[2]]); // вокруг чего кружат стаи
     gl.uniform2f(o.at('res'), canvas.width, canvas.height);
     gl.uniform4fv(o.at('uHero'), hero || [0, 0, 1, 0]); gl.uniform4fv(o.at('uWind'), s.wind || [1, 0.38, 0.23, 0.65]);
-    gl.uniform1i(o.at('uCausticAtlas'), 0); gl.uniform1i(o.at('glyphs'), 1); gl.uniform1i(o.at('uWaves'), 2);
+    gl.uniform1i(o.at('uCausticAtlas'), 0); gl.uniform1i(o.at('glyphs'), 1); gl.uniform1i(o.at('uWaves'), 2); gl.uniform1i(o.at('uMapA'), 3); gl.uniform1i(o.at('uMapB'), 4);
+    if (s.map && o === mass) { gl.uniform4fv(o.at('uRing'), s.ring); gl.uniform3fv(o.at('uRingCol'), s.ringColor); gl.uniform3fv(o.at('uPal'), s.palette); }
     return { f, r, u, lens: one.lens };
   }
   // quality 0.3…1: на слабом телефоне рисуется меньше экземпляров, движения те же
@@ -601,6 +634,7 @@ export function create(canvas) {
         gl.uniform1f(mass.at('uPatch'), g.patch); gl.uniform1f(mass.at('uGlow'), g.glow);
         gl.uniform1f(mass.at('uSpeed'), g.speed); gl.uniform1f(mass.at('uFrom'), g.from || 0); gl.uniform1f(mass.at('uTo'), g.to || 0);
         gl.uniform1f(mass.at('uGround'), g.motion === MOTION.ground ? 1 : 0);
+        if (scene.map) { gl.uniform4fv(mass.at('uBase'), g.base || [-1, 0, 0, 0]); gl.uniform4fv(mass.at('uTopW'), g.top || [0, 0, 0, 0]); gl.uniform1f(mass.at('uRim'), g.rim ?? 0.35); }
         g.colors.forEach((c, i) => gl.uniform3fv(mass.at('c' + i), c));
         const count = g.count > 200 ? Math.ceil(g.count * quality) : g.count;
         gl.bindVertexArray(g.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, g.vertices, count);
@@ -610,5 +644,16 @@ export function create(canvas) {
     gl.depthMask(true);
     return { triangles, calls, ...basis };
   }
-  return { gl, load, refresh, draw };
+  // Для игры: новые места экземпляров группы с именем id и карта миров (size×size, 4 байта на точку).
+  function move(id, items, colors) {
+    const g = groups.find(v => v.id === id); gl.bindBuffer(gl.ARRAY_BUFFER, g.owned[1]); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(items), gl.DYNAMIC_DRAW); g.count = items.length / 8; if (colors) g.colors = colors;
+  }
+  const maps = [];
+  function map(a, b, size) {
+    [a, b].forEach((data, i) => {
+      gl.activeTexture(gl.TEXTURE3 + i); if (!maps[i]) { maps[i] = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, maps[i]); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE); for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR); }
+      gl.bindTexture(gl.TEXTURE_2D, maps[i]); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, size, size, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
+    });
+  }
+  return { gl, load, refresh, draw, move, map };
 }
