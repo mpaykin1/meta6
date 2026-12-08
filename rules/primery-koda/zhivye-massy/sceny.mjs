@@ -1,5 +1,6 @@
 // Шестнадцать миров на одном движке. Свой мир: скопируй похожую сцену, поменяй цвета, формы и количества.
 import { MOTION, LOOK } from './dvizhok.mjs';
+import { CITY_KEYS, makeCity } from './goroda.mjs';
 import * as F from './formy.mjs';
 
 let seed = 1;
@@ -394,5 +395,8 @@ function festival() { // днём сотни воздушных шаров, но
   w.trees(26, ['#4a7a34', '#6a8a3c']); w.butterflies(['#ffffff']); return valley(w);
 }
 
-export const WORLDS = { lavender, poppies, sunflowers, tulips, butterflies, sakura, festival, ocean,
+// Города: бесконечный город из всех стилей и 12 городов владельца. Всё в goroda.mjs
+const towns = Object.fromEntries(CITY_KEYS.map(k => [k, () => makeCity(k, { city, hex, World })]));
+
+export const WORLDS = { ...towns, lavender, poppies, sunflowers, tulips, butterflies, sakura, festival, ocean,
   meadow, shore, desert, winter, sea, city, space, fire };

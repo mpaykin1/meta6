@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8"><title>Живые поля и стаи</title>
-<meta name="claude:search" content="Interactive living landscapes: endless fields of grass and flowers, bird flocks, fish schools, herds, traffic, asteroid belts and armies in seventeen worlds. Drag to steer, hold to bend grass and scatter flocks.">
+<meta name="claude:search" content="Interactive living landscapes: endless fields of grass and flowers, bird flocks, fish schools, herds, traffic, asteroid belts and armies in thirty worlds, with endless cities. Drag to steer, hold to bend grass and scatter flocks.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <style>
 html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:none;background:#0b1418;
@@ -28,24 +28,26 @@ import { create, groundHeight } from './dvizhok.mjs';
 import { WORLDS } from './sceny.mjs';
 import { Sutki, PARTS } from './sutki.mjs';
 import { createExpress } from './ekspress.mjs';
+import { CITIES } from './goroda.mjs';
 
 const NAMES = { lavender: 'Лаванда', poppies: 'Маки', sunflowers: 'Подсолнухи', tulips: 'Тюльпаны', butterflies: 'Бабочки', sakura: 'Сакура', festival: 'Шары и салют', ocean: 'Киты',
-  meadow: 'Луг', shore: 'Берег', desert: 'Пустыня', express: 'Зима', winter: 'Зимнее озеро', sea: 'Под водой', city: 'Город', space: 'Космос', fire: 'Пекло' };
+  meadow: 'Луг', shore: 'Берег', desert: 'Пустыня', express: 'Зима', winter: 'Зимнее озеро', sea: 'Под водой', city: 'Город под дождём', space: 'Космос', fire: 'Пекло' };
+for (const k in CITIES) NAMES[k] = CITIES[k][0];
 const TIMES = { sunrise: 'Восход', day: 'День', sunset: 'Закат', night: 'Ночь' };
 const $ = id => document.getElementById(id), canvas = $('view'), keys = Object.keys(WORLDS).flatMap(k => (k === 'winter' ? ['express', k] : [k]));
 let train = null; // «Зимний экспресс» владельца: свой рендер, своя камера, свой звук
 let engine = null, scene = null, key = keys[0], time = 20, last = 0, yaw = 0.5, turn = 0, tilt = 0, quality = matchMedia('(pointer: coarse)').matches ? 0.5 : 1, sharp = 1, slow = 16, frames = 0;
 let finger = null, power = 0, hero = [0, 0], focus = null, basis = null, busy = false, sutki = null, part = 'sunrise', idle = 9, shot = [0, 0, 0];
 const SHOTS = [[0, 0.02, 0], [3.5, -0.05, 0.25], [0.2, 0.1, -0.2], [6, -0.12, -0.3], [1, 0.16, 0.15], [0, 0, 0]]; // кинополёт из атласа: выше, ниже, в сторону
-const pos = [0, 4, 0];
+const pos = [0, 4, 0], FLY = { auto: 'Сам летает', street: 'По улице', roofs: 'Над крышами' }; let fly = 'auto', cruise = 3.2, high = 0, trip = 0; // города: полёт и скорость
 function ground(x, z) { return Math.max(groundHeight(scene, x, z), scene.water ?? -99); }
 function open(name) {
   key = name; focus = null; $('express').hidden = name !== 'express'; canvas.hidden = name === 'express'; if (train) train.stop();
   if (name === 'express') { sutki = new Sutki({}); sutki.go('day', 0); train = train || createExpress($('express')); train.start(sutki); return; }
-  scene = WORLDS[name](); engine.load(scene);
+  const was = scene; scene = WORLDS[name](); engine.load(scene); high = 0; trip = 0;
   if (sutki) part = Object.keys(PARTS).find(k => sutki.clock < PARTS[k][1]);
-  const clock = sutki && sutki.clock; sutki = scene.cycle ? new Sutki(scene) : null;
-  pos[0] = 12; pos[2] = scene.street ? 0 : 12; yaw = scene.street ? 0 : 0.5; turn = 0; tilt = 0;
+  let clock = sutki && sutki.clock; if (scene.town && (was ? !was.town : !location.hash)) { part = 'night'; clock = 0; } sutki = scene.cycle ? new Sutki(scene) : null;
+  pos[0] = (scene.cell || 24) / 2; pos[2] = scene.street ? 0 : 12; yaw = scene.street ? 0 : 0.5; turn = 0; tilt = 0;
   const dry = () => [0, 8, 16, 24, 32].every(k => groundHeight(scene, pos[0] + k * Math.cos(yaw), pos[2] + k * Math.sin(yaw)) > (scene.water ?? -99) + 0.4);
   for (let i = 0; i < 400 && !dry(); i++) { pos[0] = 5 + i * 1.7; pos[2] = 14 + i % 9 * 4; } // начинаем на суше
   pos[1] = ground(pos[0], pos[2]) + scene.eyeHeight;
@@ -65,12 +67,16 @@ $('menu').onclick = () => {
     title('Время'); const now = Object.keys(PARTS).find(k => sutki.clock < PARTS[k][1]);
     for (const k in TIMES) button(TIMES[k], k === now, () => { sutki.go(k, key === 'express' ? train.look() : yaw); p.hidden = true; });
   }
-  title('Миры'); for (const name of keys) button(NAMES[name], name === key, () => go(name));
+  if (scene && scene.town && key !== 'express') {
+    title('Полёт'); for (const k in FLY) button(FLY[k], k === fly, () => { fly = k; p.hidden = true; }); button(cruise > 5 ? 'Быстро' : 'Прогулка', cruise > 5, () => { cruise = cruise > 5 ? 3.2 : 14; p.hidden = true; });
+  }
+  title('Города'); for (const name of keys) if (CITIES[name]) button(NAMES[name], name === key, () => go(name));
+  title('Миры'); for (const name of keys) if (!CITIES[name]) button(NAMES[name], name === key, () => go(name));
 };
 canvas.addEventListener('pointerdown', e => { if (finger) return; finger = { id: e.pointerId, x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); });
 canvas.addEventListener('pointermove', e => {
   if (!finger || e.pointerId !== finger.id) return;
-  idle = 0;  turn += (e.clientX - finger.x) * 0.0022; tilt = Math.max(-0.5, Math.min(0.6, tilt + (e.clientY - finger.y) * 0.002)); finger.x = e.clientX; finger.y = e.clientY;
+  idle = 0;  turn += (e.clientX - finger.x) * 0.0022; tilt = Math.max(-0.7, Math.min(scene && scene.town ? 1.1 : 0.6, tilt + (e.clientY - finger.y) * 0.002)); finger.x = e.clientX; finger.y = e.clientY;
 });
 for (const type of ['pointerup', 'pointercancel']) canvas.addEventListener(type, e => { if (finger && e.pointerId === finger.id) finger = null; });
 addEventListener('keydown', e => { if (e.code === 'ArrowRight') step(1); if (e.code === 'ArrowLeft') step(-1); });
@@ -90,7 +96,9 @@ function frame(now) {
   const ratio = Math.min(devicePixelRatio || 1, 1.6) * sharp, W = Math.round(innerWidth * ratio), H = Math.round(innerHeight * ratio);
   if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
   if (scene.street) yaw = turn + 0.12 * Math.sin(time * 0.13); else { yaw += dt * 0.035 * Math.sin(time * 0.09); yaw += turn * Math.min(1, dt * 5); turn *= 1 - Math.min(1, dt * 5); }
-  const move = scene.street ? 0 : yaw; pos[0] += Math.cos(move) * dt * 3.2; pos[2] += scene.street ? 0 : Math.sin(move) * dt * 3.2;
+  const move = scene.street ? 0 : yaw; const speed = scene.town ? cruise : 3.2; pos[0] += Math.cos(move) * dt * speed; pos[2] += scene.street ? 0 : Math.sin(move) * dt * speed;
+  if (scene.refresh && scene.refresh(pos[0], pos[2])) engine.refresh(scene);
+  if (scene.town) { trip += dt; const up = fly === 'roofs' || (fly === 'auto' && trip % 70 > 34) ? 1 : 0; high += Math.max(-0.11, Math.min(0.11, up - high)) * Math.min(1, dt * 1.1) * 1.2; } // 34 с по улице, потом над крышами
   const want = Math.max(ground(pos[0], pos[2]), ground(pos[0] + Math.cos(move) * 6, pos[2] + Math.sin(move) * 6)) + scene.eyeHeight + 0.25 * Math.sin(time * 0.5);
   pos[1] += (want - pos[1]) * Math.min(1, dt * 1.6);
   const ahead = [pos[0] + Math.cos(yaw) * 30, pos[2] + Math.sin(yaw) * 30]; // стаи кружат перед камерой
@@ -99,7 +107,7 @@ function frame(now) {
   if (finger && basis) { const p = touchGround(); hero = hero.map((h, i) => h + (p[i] - h) * Math.min(1, dt * 10)); }
   idle += dt; const n = time / 10, a = SHOTS[Math.floor(n) % SHOTS.length], b = SHOTS[(Math.floor(n) + 1) % SHOTS.length], q = n % 1, ease = q * q * (3 - 2 * q);
   const free = idle > 6 && !scene.street ? 1 : 0; shot = shot.map((s, i) => s + ((a[i] + (b[i] - a[i]) * ease) * free - s) * Math.min(1, dt * 0.8));
-  const eye = [pos[0], pos[1] + shot[0], pos[2]], way = yaw + shot[2], target = [eye[0] + Math.cos(way) * 10, eye[1] + (tilt + shot[1]) * 10 + 0.9, eye[2] + Math.sin(way) * 10];
+  const lift = scene.town ? high * high * (3 - 2 * high) : 0, eye = [pos[0], pos[1] + shot[0] + lift * 46, pos[2]], way = yaw + shot[2], target = [eye[0] + Math.cos(way) * 10, eye[1] + (tilt + shot[1] - lift * 0.42 + (scene.town ? 0.12 * (1 - lift) : 0)) * 10 + 0.9, eye[2] + Math.sin(way) * 10];
   basis = engine.draw({ time, eye, target, sky: sutki && sutki.update(dt, yaw), hero: [hero[0], hero[1], 0.16, power], focus }, quality);
 }
 try {

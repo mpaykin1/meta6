@@ -8,7 +8,7 @@
 | [syuzhet.mjs](syuzhet.mjs) | задания, метки, выбор поступком, финалы, бесконечные круги, сохранение | [СЮЖЕТ ИЗ ОТНОШЕНИЙ](../04-syuzhet-i-scenarii/SYUZHET_IZ_OTNOSHENIY.md) |
 | [primer-tri-igry.mjs](primer-tri-igry.mjs) | три разные игры на одном движке: подводный город, сказочный лес, космическая станция | то же |
 | [bot.mjs](bot.mjs), [mir.mjs](mir.mjs) | бот, который сам проходит круги; поиск пути | [БОТ СЮЖЕТА](../06-rabota-ii-s-kodom/BOT_SYUZHETA.md) |
-| [zhivye-massy/](zhivye-massy/) | поля травы, стаи, стада, потоки: 45 движений, 17 миров, сутки с восходом, закатом и луной | [ЖИВЫЕ МАССЫ](../01-stil-i-grafika/ZHIVYE_MASSY.md) |
+| [zhivye-massy/](zhivye-massy/) | поля травы, стаи, стада, потоки: 45 движений, 30 миров, сутки с восходом, закатом и луной | [ЖИВЫЕ МАССЫ](../01-stil-i-grafika/ZHIVYE_MASSY.md) |
 | [index.html](index.html) | всё вместе, играется на телефоне | |
 
 **Поиграть:** https://mpaykin1.github.io/meta6/rules/primery-koda/

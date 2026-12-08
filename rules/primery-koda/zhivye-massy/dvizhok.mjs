@@ -162,6 +162,12 @@ vec3 skyAt(vec3 d,float stars){
   return mix(c+m*(1.-cover),m,cover);
 }
 vec3 sky(vec3 d){return skyAt(d,1.);}
+vec3 horizon(vec3 d,vec3 col){ // на горизонте всегда горы и башни развалин
+  if(uRidge<=0.||d.y>.4*uRidge)return col; float a=atan(d.z,d.x), x=a*26., id=floor(x), r=raHash(vec2(id,4.)), w=abs(fract(x)-.5);
+  float tower=step(.72,r)*(.03+.05*r)*step(w,.17+.1*r)*(1.+.5*smoothstep(.17,.0,w));
+  float far=uRidge*(.03+.07*raNoise(vec2(a*7.,1.))+.03*raNoise(vec2(a*21.,2.))), near_=uRidge*(.012+.045*raNoise(vec2(a*13.+9.,1.))+tower);
+  if(d.y<far)col=mix(uHaze,uTop*.6+uHaze*.3,.35)+uDisc*uSunCol*pow(max(dot(d,uSunAt),0.),30.)*.25; if(d.y<near_)col=mix(uHaze,uTop*.35+uHaze*.22,.6); return col;
+}
 vec4 project(vec3 p){
   vec3 d=p-eye; float z=dot(d,fw); return vec4(dot(d,rt)*lens*res.y/res.x,dot(d,up)*lens,z*1.0008-.3,z);
 }
@@ -206,14 +212,14 @@ void main(){
   if(mode==43){vec2 m=vec2(cos(i1.x),-sin(i1.x))*T*str; a.xz+=m;}
   if(mode==52||mode==38)a.x+=T*str;
   if(place==3)a.z+=6.*sin(a.x*.05)+3.*sin(a.x*.13);
-  if(mode!=40&&mode!=41&&mode!=45&&mode!=47&&mode!=37){
+  if(place!=6&&mode!=40&&mode!=41&&mode!=45&&mode!=47&&mode!=37){ // place 6 — точное место в бесконечном городе
     vec2 w=wrapXZ(a.xz);
     if(place==3){w.x=a.x+uL*floor((eye.x-a.x)/uL+.5); w.y=i0.z+6.*sin(w.x*.05)+3.*sin(w.x*.13);
       w.y+=160.*floor((eye.z-w.y)/160.+.5);}
     if(place==5)w.y+=rowCurve(w.x); // ряды
     a.xz=w; vec2 e=abs(a.xz-eye.xz)/uL; v*=1.-smoothstep(.42,.5,place==3?e.x:max(e.x,e.y));
   }
-  if(mode!=1&&mode!=45&&!bill)v*=smoothstep(.8,3.2,length(a.xz-eye.xz)-.2*scale-(mode==0&&scale>3.?.25*scale+2.:0.)); // ничто не лезет в камеру
+  if(place!=6&&mode!=1&&mode!=45&&!bill)v*=smoothstep(.8,3.2,length(a.xz-eye.xz)-.2*scale-(mode==0&&scale>3.?.25*scale+2.:0.)); // ничто не лезет в камеру
   if(mode==1&&scale>2.5)v*=smoothstep(.45*scale+3.,.45*scale+8.,length(a.xz-eye.xz)); // дерево не въезжает в камеру
   if(uTo>0.)v*=1.-smoothstep(uTo*.75,uTo,length(a.xz-eye.xz));
   if(uFrom>0.)v*=smoothstep(uFrom*.75,uFrom,length(a.xz-eye.xz)); // простые дальние цветы рядом не нужны
@@ -237,7 +243,7 @@ void main(){
   if(mode==4){v.xy=rot(.12*sin(T*1.9+s*6.28)+wi.x*.22)*v.xy; v.yz=rot(.10*sin(T*1.5+s*5.))*v.yz;}
   if(mode==5||mode==6){
     if(mode==6)v.z+=scale*(h*(.12+gust*.18)*sin(T*2.8+p.y*2.1+p.x*2.5)+h*h*.15);
-    v.yz=rot(.08*sin(T*1.7+s*9.))*v.yz; v.xy=rot(.045*sin(T*1.3+s*7.))*v.xy; a.x+=2.3*sin(T*.19+s*6.); a.y+=wave(a.xz);
+    v.yz=rot(.08*sin(T*1.7+s*9.))*v.yz; v.xy=rot(.045*sin(T*1.3+s*7.))*v.xy; a.x+=2.3*sin(T*.19+s*6.)*cos(i1.x); a.z-=2.3*sin(T*.19+s*6.)*sin(i1.x); a.y+=wave(a.xz);
   }
   if(mode==7){life=fract(T*str+s); a.y+=life*ext; a.x+=life*(1.5+wi.x*4.); a.z+=life*.7; v*=sin(life*3.14159);}
   if(mode==8){v.y+=abs(v.x)*sin(T*8.+s*6.28)*.8; a.x+=sin(T*.24+s*6.28)*3.; a.z+=cos(T*.24+s*6.28)*2.; a.y+=.4*sin(T*.6+s*9.);}
@@ -384,11 +390,11 @@ void main(){
   }
   if(look==2){ // вода: волны, дно, блики, пена у берега, круги
     vec2 fl=uRiver>.5?vec2(.5,.1):vec2(.06,.09), p=world.xz; N=waterNormal(p,t,fl); N=normalize(vec3(N.xz*(1.-.55*smoothstep(25.,120.,D)),N.y).xzy);
-    float depth=max(0.,uWater-groundH(p)), fres=.03+.97*pow(1.-max(dot(V,N),0.),4.); vec2 bend=N.xz*min(depth,2.)*1.4; // дно дрожит сквозь волны
+    float depth=uGround>.5?max(0.,uWater-groundH(p)):1.25, fres=.03+.97*pow(1.-max(dot(V,N),0.),4.); vec2 bend=N.xz*min(depth,2.)*1.4; // дно дрожит сквозь волны
     col=mix(c0,c1,1.-exp(-depth*.65))*(.86+.3*raNoise(p*.05+t*.02)); col+=c2*lightNet(p+bend,t,fl*.3)*exp(-depth*.55-D*.02)*.75;
     vec3 R=reflect(-V,N); R.y=abs(R.y)+.02; R=normalize(R); col=mix(col*uTint*uLight,skyAt(R,0.),.1+.72*fres);
     float lane=max(dot(R,uSun),0.); col+=uSunCol*(pow(lane,260.)*1.5+pow(lane,30.)*.16); // дорожка солнца или луны
-    float edge=depth*.8+.11*sin(t*1.7+p.y*.6), foam=lsShoreFoam(edge,p+(texture(uWaves,p*.07).rg-.5)*4.,t,fl*.3,.17), rip=0.; // полоса пены у берега стоит
+    float edge=uGround>.5?depth*.8+.11*sin(t*1.7+p.y*.6):max(0.,abs(uPatch)-(uPatch>-2.?length(rest.xz):abs(rest.x))), foam=lsShoreFoam(edge,p+(texture(uWaves,p*.07).rg-.5)*4.,t,fl*.3,.17), rip=0.; // полоса пены у берега стоит
     vec2 cell=floor(p/11.); float lucky=step(.8,raHash(cell+31.)); vec2 ce=(cell+.3+.4*vec2(raHash(cell),raHash(cell-5.)))*11.; // редкие круги от рыб
     rip=lucky*lsRipple(p,ce,mod(t+raHash(cell)*17.,17.),.45,.35)+uHero.w*lsRipple(p,uHero.xy,mod(t,1.6),1.6,.7);
     col+=c2*max(0.,rip)*uLight; col=mix(col,vec3(.8,.93,.88)*uLight*uTint,foam*.8); shade=1.; cloud=1.; wet=1.;
@@ -442,7 +448,7 @@ void main(){
     vec3 lamp=mix(vec3(1.,.72,.36),vec3(.5,.8,1.),step(.8,r)); col=mix(col*shade,lamp*(.75+.25*r),in_*on*.95); glow=in_*on; draw=.0;
   }
   if(look==21){ // мокрая улица: разметка, отражения, круги от дождя
-    vec2 r=abs(mod(world.xz+12.,24.)-12.); float road=min(r.x,r.y), walk=smoothstep(3.6,3.9,road); col=mix(c0,c1,walk);
+    float unit=uPatch>10.?uPatch/24.:1.; vec2 r=abs(mod(world.xz+12.*unit,24.*unit)-12.*unit)/unit; float road=min(r.x,r.y), walk=smoothstep(3.6,3.9,road); col=mix(c0,c1,walk);
     float dash=step(road,.07)*step(.5,fract((r.x<r.y?world.z:world.x)*.4)); col+=dash*.35; vec2 cell=floor(world.xz*.8);
     float rip=0.; for(int i=0;i<2;i++){float k=float(i); vec2 ce=(cell+.25+.5*vec2(raHash(cell+k),raHash(cell-k-5.)))*1.25;
       rip+=lsRipple(world.xz*4.,ce*4.,mod(t*2.2+k*3.+raHash(cell)*6.,6.),.35,.5);}
@@ -459,13 +465,7 @@ const SKY_VERTEX = `#version 300 es
 void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Position=vec4(p*2.-1.,.9999,1.);}`;
 const SKY_FRAGMENT = COMMON + `
 out vec4 o; void main(){
-  vec2 uv=(2.*gl_FragCoord.xy-res)/res.y; vec3 d=normalize(fw+(uv.x*rt+uv.y*up)/lens), col=sky(d); float a=atan(d.z,d.x);
-  if(uRidge>0.){ // на горизонте всегда горы и башни развалин
-    float x=a*26., id=floor(x), r=raHash(vec2(id,4.)), w=abs(fract(x)-.5);
-    float tower=step(.72,r)*(.03+.05*r)*step(w,.17+.1*r)*(1.+.5*smoothstep(.17,.0,w));
-    float far=uRidge*(.03+.07*raNoise(vec2(a*7.,1.))+.03*raNoise(vec2(a*21.,2.))), near_=uRidge*(.012+.045*raNoise(vec2(a*13.+9.,1.))+tower);
-    if(d.y<far)col=mix(uHaze,uTop*.6+uHaze*.3,.35)+uDisc*uSunCol*pow(max(dot(d,uSunAt),0.),30.)*.25; if(d.y<near_)col=mix(uHaze,uTop*.35+uHaze*.22,.6);
-  }
+  vec2 uv=(2.*gl_FragCoord.xy-res)/res.y; vec3 d=normalize(fw+(uv.x*rt+uv.y*up)/lens), col=horizon(d,sky(d));
   o=vec4(pow(max(col,0.),vec3(.91)),1.);}`;
 
 export function groundHeight(scene, x, z) {
@@ -514,9 +514,9 @@ export function create(canvas) {
   let scene = null, groups = [], buffers = [];
 
   function upload(group) {
-    const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+    const vao = gl.createVertexArray(), owned = []; gl.bindVertexArray(vao);
     const put = data => {
-      const b = gl.createBuffer(); buffers.push(b);
+      const b = gl.createBuffer(); buffers.push(b); owned.push(b);
       gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
     };
     put(group.mesh); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 16, 0);
@@ -525,12 +525,41 @@ export function create(canvas) {
       gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 32, (i - 1) * 16);
       gl.vertexAttribDivisor(i, 1);
     }
-    return { ...group, vao, vertices: group.mesh.length / 4, count: group.items.length / 8, mesh: null, items: null };
+    return { ...group, vao, owned, vertices: group.mesh.length / 4, count: group.items.length / 8, mesh: null, items: null };
   }
   function load(next) {
     for (const g of groups) gl.deleteVertexArray(g.vao);
     for (const b of buffers) gl.deleteBuffer(b);
+    for (const c of blocks.keys()) drop(c);
     buffers = []; scene = next; groups = next.groups.map(upload); gl.bindVertexArray(null);
+    if (next.town && !town) town = program(next.town.vertex, next.town.fragment);
+  }
+  // Город меняет только то, что помечено chunk: парки, фонари, лодки рядом с камерой.
+  function refresh(next) {
+    const old = groups.filter(g => g.chunk), gone = new Set(old.flatMap(g => g.owned));
+    for (const g of old) gl.deleteVertexArray(g.vao);
+    for (const b of gone) gl.deleteBuffer(b);
+    buffers = buffers.filter(b => !gone.has(b)); groups = [...groups.filter(g => !g.chunk), ...next.groups.filter(g => g.chunk).map(upload)]; gl.bindVertexArray(null);
+  }
+  let town = null; const blocks = new Map(); // куски зданий: загружаются один раз, позади камеры удаляются
+  function drop(c) { const b = blocks.get(c); gl.deleteVertexArray(b.vao); gl.deleteBuffer(b.buffer); blocks.delete(c); }
+  function block(c) {
+    const vao = gl.createVertexArray(), buffer = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, buffer); gl.bufferData(gl.ARRAY_BUFFER, c.data, gl.STATIC_DRAW); c.data = null;
+    [[3, gl.FLOAT, 0], [2, gl.FLOAT, 12], [4, gl.UNSIGNED_BYTE, 20], [4, gl.UNSIGNED_BYTE, 24], [4, gl.UNSIGNED_BYTE, 28], [4, gl.UNSIGNED_BYTE, 32]].forEach(([n, type, at], i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, type, type !== gl.FLOAT, 40, at); });
+    const b = { vao, buffer }; blocks.set(c, b); return b;
+  }
+  function drawTown(view, shadow) { // рисуются только куски перед камерой
+    const list = [...scene.town.list(view.eye[0], view.eye[2], !blocks.size)], basis = camera(town, view), w = scene.town.width, side = canvas.width / canvas.height / basis.lens; let n = 0;
+    for (const c of blocks.keys()) if (c.gone) drop(c);
+    gl.uniform1f(town.at('uShadow'), shadow ? 1 : 0); gl.uniform1f(town.at('uFar'), scene.town.far);
+    for (const c of list) {
+      const b = blocks.get(c) || block(c), x = (c.x + 0.5) * w - view.eye[0], z = (c.z + 0.5) * w - view.eye[2], y = c.top / 2 - view.eye[1], r = w * 0.71, hi = c.top / 2;
+      const ahead = x * basis.f[0] + z * basis.f[2] + y * basis.f[1] + r * Math.hypot(basis.f[0], basis.f[2]) + hi * Math.abs(basis.f[1]);
+      const gap = Math.hypot(Math.max(0, Math.abs(x) - w / 2), Math.max(0, Math.abs(z) - w / 2));
+      if (!c.count || ahead < 0 || gap > scene.town.far || (shadow ? !c.simple || gap > w : c.simple && c.covered) || Math.abs(x * basis.r[0] + z * basis.r[2]) > ahead * side + r) continue;
+      gl.bindVertexArray(b.vao); gl.drawArrays(gl.TRIANGLES, 0, c.count); n += c.count / 3;
+    }
+    return n;
   }
   function camera(o, { time, eye, target, hero, focus }) {
     const norm = a => { const l = Math.hypot(...a) || 1; return a.map(x => x / l); };
@@ -562,6 +591,7 @@ export function create(canvas) {
         gl.enable(gl.BLEND); gl.depthMask(false); gl.enable(gl.STENCIL_TEST); gl.stencilFunc(gl.EQUAL, 0, 255); gl.stencilOp(gl.KEEP, gl.KEEP, gl.INCR); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
       }
       if (soft) gl.disable(gl.STENCIL_TEST);
+      if (scene.town && !soft && !(shadow && (scene.night ?? 1) > 0.9)) { triangles += drawTown(view, shadow); calls++; gl.useProgram(mass.p); }
       gl.uniform1f(mass.at('uShadow'), shadow ? 1 : 0);
       for (const g of groups) {
         if (shadow ? !g.shadow : [LOOK.soft, LOOK.streak, LOOK.aurora, LOOK.halo, LOOK.beam].includes(g.look) !== soft) continue;
@@ -580,5 +610,5 @@ export function create(canvas) {
     gl.depthMask(true);
     return { triangles, calls, ...basis };
   }
-  return { gl, load, draw };
+  return { gl, load, refresh, draw };
 }

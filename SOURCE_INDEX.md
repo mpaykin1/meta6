@@ -1,4 +1,4 @@
-## Живые поля и стаи — 17 живых миров (2026-12-08)
+## Живые поля и стаи — 30 живых миров (2026-12-08)
 
 **Открыть:** https://mpaykin1.github.io/meta6/zhivye-polya/ · [Весь проект](zhivye-polya/README.md) · [Исходники](rules/primery-koda/zhivye-massy/) · [Правило](rules/01-stil-i-grafika/ZHIVYE_MASSY.md). Решение владельца ожидается.
 
