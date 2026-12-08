@@ -16,7 +16,8 @@ class World {
   constructor(params) { Object.assign(this, { hill: 1, fog: 0.009, light: 1, groups: [], eyeHeight: 3.2 }, params); }
   add(mesh, motion, look, items, colors, o = {}) {
     const c = [].concat(colors).map(hex);
-    this.groups.push({ mesh, motion: MOTION[motion], look: LOOK[look], items: items.flat(), area: 100, place: 1, patch: 0,
+    const shadow = this.cycle && !o.place && ['herd', 'still', 'mill', 'flag', 'fleet'].includes(motion) && look !== 'ice'; // тени падают сами
+    this.groups.push({ shadow, mesh, motion: MOTION[motion], look: LOOK[look], items: items.flat(), area: 100, place: 1, patch: 0,
       glow: 1, speed: 1, name: motion, lookName: look, ...o, colors: [c[0], c[1] || c[0], c[2] || c[1] || c[0]] });
     return this;
   }
@@ -67,7 +68,7 @@ class World {
   }
   trees(n, colors, size = [4, 7], area = 170) {
     const list = rows(n, area, size, 0.12);
-    this.add(F.trunk(), 'still', 'stone', list, '#4a362a', { area }).add(F.crown(), 'grass', 'leaf', list, colors, { area });
+    this.add(F.trunk(), 'still', 'stone', list, '#4a362a', { area }).add(F.crown(), 'grass', 'leaf', list, colors, { area, shadow: true });
     return list;
   }
   herd(mesh, colors, { n = 40, speed = 4, size = [0.9, 1.2], jump = 0.35, band = 14, area = 150, look = 'plain', items } = {}) {
@@ -95,8 +96,8 @@ function meadow() {
   w.add(F.fern(), 'grass', 'leaf', rows(260, 70, [0.6, 1.1], 0.3), ['#2f7a3a', '#4d8f2e'], { area: 70 });
   const reeds = scatter(260, 120, (x, z) => item(x, -0.3, (z > 60 ? 1 : -1) * r(5.5, 7.5), r(1, 1.8), r(0, 6), 0.3));
   w.add(F.tuft(), 'grass', 'leaf', reeds, ['#6f8f3a', '#9a8a3c'], { area: 120, place: 3 });
-  const trees = rows(42, 160, [4, 7], 0.12), far = { area: 160 };
-  w.add(F.trunk(), 'still', 'stone', trees, '#5a4030', far).add(F.crown(), 'grass', 'leaf', trees, ['#3d7a30', '#c98a2c', '#b5502c'], far);
+  const trees = rows(34, 160, [4, 7], 0.12), far = { area: 160 };
+  w.add(F.trunk(), 'still', 'stone', trees, '#5a4030', far).add(F.crown(), 'grass', 'leaf', trees, ['#3d7a30', '#c98a2c', '#b5502c'], { ...far, shadow: true });
   w.add(F.petals(2, 0.12), 'leafFall', 'leaf', trees.flatMap(t => [1, 2, 3, 4].map(() => item(t[0] + r(-1.5, 1.5), t[3] * 0.8, t[2] + r(-1.5, 1.5), 1,
     0, r(0.1, 0.2), t[3] * 0.8))), ['#e0912c', '#c9502c'], far);
   const boats = [item(30, 0.2, 0, 1, 0, 1, 0.3, 0.3), item(95, 0.2, 1, 0.9, 0.3, 1, 0.7, 0.7)], river = { area: 130, place: 3 };
@@ -123,7 +124,7 @@ function meadow() {
 
 function sea() {
   seed = 23;
-  const w = new World({ hill: 3, haze: hex('#12708c'), top: hex('#4fd0d8'), sun: [0.2, 0.95, 0.2], sunColor: hex('#b8fff0'), ridge: 0.8,
+  const w = new World({ cycle: true, under: true, hill: 3, haze: hex('#12708c'), top: hex('#4fd0d8'), sun: [0.2, 0.95, 0.2], sunColor: hex('#b8fff0'), ridge: 0.8,
     light: 0.95, fog: 0.024, wind: [1, 0.5, 0.14, 0.3], eyeHeight: 4 });
   w.land('seabed', ['#c9b98a', '#5f9a8c', '#c8fff0']);
   w.field(['#1fa070', '#d86a9a', '#e0a83c'], { n: 8000, size: [0.35, 0.8], bend: 0.9, speed: 0.5, patch: 0.08 });
@@ -131,10 +132,33 @@ function sea() {
   w.add(F.crystal(), 'still', 'ice', rows(160, 90, [0.8, 2.4], 1), ['#ff7a9a', '#ff9d5c', '#ffd0e0'], { area: 90 });
   w.add(F.stone(), 'still', 'wetRock', rows(120, 110, [0.8, 3.4], 1), ['#3f5a5c', '#4f6a5c', '#8fe8dc'], { area: 110 });
   w.add(F.petals(9, 0.3), 'grass', 'glowLeaf', rows(500, 60, [0.4, 0.8], 0.9), ['#ff5d8a', '#b05dff', '#ffc0f0'], { area: 60, speed: 0.6 });
-  const fish = (colors, o) => w.flock('school', { look: 'metal', place: 1, ...o, colors });
-  fish(['#dff6ff', '#9fd8e8'], { groups: 4, n: 400, radius: 6, high: 8, size: [0.7, 1] });
-  fish(['#ffb12e', '#ff7a2e'], { groups: 5, n: 120, radius: 4, high: 4.5, size: [0.9, 1.3] });
-  fish(['#3f6aff', '#6a4fff'], { groups: 4, n: 110, radius: 4.5, high: 6, size: [0.8, 1.2] });
+  // Косяк — всегда одна порода: своя форма, узор, высота и скорость. У сияющих свой способ светиться и мягкий ореол.
+  let school = 0;
+  const fish = (mesh, colors, n, radius, high, size, pattern = 0, shine = 0, speed = 1) => {
+    school++; const first = w.groups.length, o = { place: 1, speed };
+    w.flock('school', { groups: 1, n, radius, high, size, colors, wings: mesh, body: false, look: 'fish', ...o });
+    const g = w.groups[first]; g.patch = pattern; g.glow = shine; for (let i = 7; i < g.items.length; i += 8) g.items[i] += school;
+    if (shine) w.add(F.sprite(), 'school', 'halo', [g.items.filter((_, i) => Math.floor(i / 8) % Math.ceil(n / 60) === 0).map((v, i) => (i % 8 === 3 ? v * (shine === 7 ? 1.3 : 1.7) : v))], colors[2], { ...o, glow: 0.8, add: true });
+  };
+  fish(F.fish({ tall: 0.075, thick: 0.045, n: 4, rings: 3, low: 0 }), ['#5a8ca8', '#f4fcff'], 420, 6, 8, [0.6, 0.85], 0, 0, 1.2);              // сардины
+  fish(F.fish({ tall: 0.13 }), ['#ff6a10', '#ffffff'], 90, 3, 3, [0.8, 1.1], 1);                                                              // клоуны
+  fish(F.fish({ tall: 0.17, thick: 0.05 }), ['#1450ff', '#ffd400'], 110, 4, 6, [1, 1.3], 6);                                                   // синие хирурги
+  fish(F.fish({ tall: 0.22, thick: 0.045, long: 0.23, fin: 0.07, low: 0.07 }), ['#ffe01c', '#fff08a'], 120, 4, 4.5, [0.9, 1.2], 7, 0, 0.9);    // жёлтые зебрасомы
+  fish(F.fish({ tall: 0.21, thick: 0.04, long: 0.2, fin: 0.3, low: 0.28, tail: 0.12 }), ['#f4ecc8', '#16161c'], 60, 4, 7, [1.2, 1.6], 5, 0, 0.7); // скалярии
+  fish(F.fish({ tall: 0.045, thick: 0.035, long: 0.42, tail: 0.1, fin: 0.05 }), ['#4a6472', '#dfeef4'], 34, 6, 10, [2.4, 3.2], 0, 0, 1.4);      // барракуды
+  fish(F.fish({ tall: 0.15, thick: 0.085, fork: 0.2 }), ['#16b89a', '#ff5c9c', '#3c7aff'], 60, 4, 3.6, [1.4, 1.9], 3, 0, 0.8);                  // рыбы-попугаи
+  fish(F.lionfish(), ['#8a1c14', '#fff0dc'], 22, 4, 2.6, [1.5, 2], 5, 0, 0.5);                                                                 // крылатки
+  fish(F.puffer(), ['#c89a3c', '#fff6d8'], 24, 4, 4, [1, 1.5], 4, 0, 0.5);                                                                     // рыбы-ежи
+  fish(F.seahorse(), ['#ff9a3c', '#ffd88a', '#ff6a2c'], 46, 3, 2.4, [1, 1.5], 7, 0, 0.35);                                                     // морские коньки
+  fish(F.shark(), ['#4c606c', '#d4e0e4'], 9, 9, 13, [5, 7], 0, 0, 0.8);                                                                        // рыбы-молоты
+  fish(F.fish({ tall: 0.07, thick: 0.04, n: 4, rings: 3, low: 0 }), ['#b01c3c', '#2c3c5c', '#1cf0ff'], 260, 4, 5, [0.6, 0.8], 7, 1, 1.1);       // неоны: голубая полоса
+  fish(F.fish({ tall: 0.1, n: 4, rings: 4 }), ['#0c1a3a', '#12284c', '#b8ff5c'], 180, 5, 9, [0.8, 1.1], 7, 2);                                  // светящиеся анчоусы: бегущие огоньки
+  fish(F.fish({ tall: 0.12, n: 4, rings: 4 }), ['#ffffff', '#ffffff', '#ff9af0'], 180, 5, 6.5, [0.8, 1.1], 7, 3, 1.2);                          // радужницы: цвет бежит по косяку
+  fish(F.fish({ tall: 0.12 }), ['#1c2850', '#141c3c', '#a8d8ff'], 70, 4, 8.5, [1.2, 1.7], 7, 4, 0.7);                                           // рыбы-призраки: светится скелет
+  fish(F.fish({ tall: 0.16, thick: 0.07, fin: 0.14 }), ['#4a0c14', '#2c0810', '#ff5a14'], 100, 4, 5.5, [0.9, 1.3], 7, 5);                       // угольки: косяк бьётся как сердце
+  fish(F.eel(), ['#1c2440', '#2c3c6a', '#7af4ff'], 18, 5, 3.4, [2.4, 3.4], 7, 6, 0.7);                                                         // электрические угри: молнии
+  fish(F.angler(), ['#6a4250', '#b88a84', '#ffe86a'], 8, 6, 3.4, [1.3, 1.9], 4, 7, 0.45);                                                     // удильщики с фонарями
+  fish(F.squid(), ['#c83cff', '#ff5ac8', '#4a8aff'], 46, 5, 9.5, [1.4, 2], 7, 8, 0.8);                                                         // кальмары меняют цвет
   w.add(F.ray(), 'fleet', 'plain', [0, 1, 2, 3, 4].map(i => item((i - 2) * 5, 13, -Math.abs(i - 2) * 4, 2.2, 0, 0.35, 1)), '#2a4a5c', { place: 0 });
   w.add(F.jelly(), 'jelly', 'glowLeaf', scatter(60, 100, (x, z) => item(x, r(3, 12), z, r(0.7, 2))), ['#ff9ae0', '#8af0ff', '#d8c0ff'], { area: 100 });
   w.add(F.ball([], 0, 0, 0, 0.07, 0.07, 0.07, 5, 4), 'rise', 'metal', rows(240, 60, [0.5, 1.6], 0.12, 9), '#d0fff8', { area: 60 });
@@ -159,7 +183,7 @@ function city() {
   });
   const cars = [...lane(1.5, 1, 150, 8), ...lane(1.5, -1, 150, 8)];
   w.add(F.car(), 'stream', 'metal', cars, ['#b02c3c', '#d8dce8', '#2c4a8a'], o);
-  w.add(F.lamps(1, 0.13), 'stream', 'light', cars, '#fff3c8', o).add(F.lamps(-1, 0.1), 'stream', 'light', cars, '#ff2a2a', o);
+  w.add(F.beam(), 'stream', 'beam', cars, '#ffd890', { ...o, glow: 0.35, add: true }).add(F.lamps(1, 0.13), 'stream', 'light', cars, '#fff3c8', o).add(F.lamps(-1, 0.1), 'stream', 'light', cars, '#ff2a2a', o);
   const walk = Array.from({ length: 640 }, () => item(r(0, A), 0, Math.floor(r(0, 7)) * 24 + (rnd() < 0.5 ? 4.1 : -4.1) + r(-0.45, 0.45), r(1, 1.2), 0, rnd() < 0.5 ? 1.2 : -1.2, 0.05));
   w.herd(F.person(), ['#4a4f6a', '#6a4a4f', '#3c5a5a'], { items: walk, area: A });
   w.herd(F.umbrella(), ['#ff4a6a', '#ffd02e', '#4ad0ff'], { items: walk.filter((_, i) => i % 3), area: A, look: 'rune' });
@@ -244,10 +268,10 @@ function desert() {
   w.field(['#c8b04a', '#8aa04a', '#e0c878'], { n: 4200, size: [0.5, 1.1], patch: 0.1 });
   const palms = rows(60, 140, [4, 7], 0.2), o = { area: 140 };
   w.add(F.pole(1), 'still', 'stone', palms.map(p => { const q = [...p]; q[3] *= 1.05; return q; }), '#8a6038', o);
-  w.add(F.palm(), 'grass', 'leaf', palms.map(p => item(p[0], p[3] * 1.03, p[2], p[3] * 0.5, p[4], 0.2)), ['#4a8a38', '#6a9a3a'], o);
+  w.add(F.palm(), 'grass', 'leaf', palms.map(p => item(p[0], p[3] * 1.03, p[2], p[3] * 0.5, p[4], 0.2)), ['#4a8a38', '#6a9a3a'], { ...o, shadow: true });
   w.add(F.stone(), 'still', 'stone', rows(70, 150, [1, 7], 1), ['#c07a48', '#a86438'], { area: 150 });
   const camels = Array.from({ length: 46 }, (_, i) => item(i * 3.1, 0, 40 + 5 * Math.sin(i * 0.25), r(1.2, 1.6), 0, 1.5, 0.08));
-  w.herd(F.beast(false), ['#c89a5c', '#a87a48'], { items: camels });
+  w.herd(F.camel(), ['#c89a5c', '#a87a48'], { items: camels });
   w.herd(F.person(), ['#f0f0e8', '#c8402c', '#2c5ac8'], { items: camels.map(c => item(c[0] + 1.6, 0, c[2] + 1.4, 1, 0, 1.5, 0.05)), look: 'cloth' });
   w.add(F.birdWings(), 'fleet', 'plain', Array.from({ length: 15 }, (_, i) => item((i - 7) * 2, 20, -Math.abs(i - 7) * 1.7, 1.9, 0, 0.8, 2)), '#4a3a34', { place: 0 });
   const tents = rows(12, 140, [1.6, 2.2], 1).map(t => { t[4] = 0; return t; });
@@ -263,8 +287,11 @@ function winter() {
     eyeHeight: 3.6, wind: [1, 0.3, 0.22, 0.8] });
   w.land('snow', '#eef6ff').pool('ice', ['#6aa8c8', '#d8f4ff', '#bff4ff']);
   w.field(['#b8ccd4', '#e8dcc0', '#8ab0c8'], { n: 5200, size: [0.4, 0.8], patch: 0.06 });
-  const pines = rows(260, 150, [3, 8], 0.06), o = { area: 150 };
-  w.add(F.pine(), 'grass', 'leaf', pines, ['#4a7a7a', '#6a98a0', '#b8d4dc'], o);
+  const o = { area: 150 };
+  for (const [n, area, tiers, lod] of [[64, 76, 8, { to: 37 }], [115, 150, 5, { from: 37 }]]) { // ели из «Зимнего экспресса»: рядом подробные, вдали простые
+    const firs = rows(n, area, [3.5, 10], 0.05);
+    w.add(F.fir(false, tiers, tiers), 'grass', 'plain', firs, ['#1c3a4c', '#24485a', '#1a3044'], { area, shadow: tiers > 5, ...lod }).add(F.fir(true, tiers, tiers), 'grass', 'snow', firs, ['#dcecff', '#c8dcf8'], { area, ...lod });
+  }
   const ice = rows(130, 100, [0.8, 3.6], 1);
   w.add(F.crystal(), 'still', 'ice', ice, ['#4a9ae0', '#c0ecff', '#8affff'], { area: 100 });
   w.add(F.web(), 'web', 'web', rows(40, 100, [1, 1.8], 1, 1, 1.4), '#eafaff', { area: 100 });
@@ -344,9 +371,14 @@ function sakura() { // метель из лепестков
 }
 function ocean() { // киты, дельфины, чайки, парусники
   seed = 131; const w = field({ hill: 9, water: 3.6, fog: 0.007, eyeHeight: 4.2 }), o = { area: 170, place: 4 };
-  w.land('meadow', ['#5a8a3c', '#8a9a4a', '#4a7a4a'], 0.06).pool('water', ['#1ca0a8', '#083a68', '#a0e8e8']);
-  w.add(F.whale(), 'leap', 'plain', scatter(16, 170, (x, z) => item(x, 0, z, r(3, 5), 0, 1.4, 0.5)), ['#2c4460', '#3a5474'], o);
-  for (let g = 0; g < 4; g++) w.add(F.whale(), 'leap', 'metal', Array.from({ length: 26 }, () => item(g * 42 + r(0, 16), 0, g * 45 + r(0, 12), r(0.7, 1), 0, 5, 1.7)), '#6a88a8', o);
+  w.land('meadow', ['#5a8a3c', '#8a9a4a', '#4a7a4a'], 0.06).pool('water', ['#1ca0a8', '#083a68', '#a0e8e8']).field(['#5a9a3c', '#a0a04a', '#4a8a4a'], { n: 6000 }); w.trees(60, ['#2c6a3c', '#4a8a3c'], [3, 6]);
+  const splash = (list, drops) => { // у каждого кита и дельфина свои брызги: личное число и размер те же, поэтому всплеск точно совпадает с прыжком
+    const all = list.flatMap(b => Array.from({ length: drops }, () => [b[0], 0, b[2], b[3], r(0, TAU), ...b.slice(5)]));
+    for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
+    w.add(F.sprite(), 'splash', 'soft', all, ['#ffffff', '#e4f8ff'], { ...o, glow: 0.95, patch: -2 });
+  };
+  const skin = { ...o, patch: 8, glow: 0 }, whales = scatter(18, 170, (x, z) => item(x, 0, z, r(3, 5), 0, 1.4, 1.05)); w.add(F.whale(), 'leap', 'fish', whales, ['#26394e', '#c4d4dc'], skin); splash(whales, 190);
+  const pods = [0, 1, 2, 3].flatMap(g => Array.from({ length: 22 }, () => item(g * 42 + r(0, 18), 0, g * 45 + r(0, 14), r(0.9, 1.25), 0, 5, 1.7))); w.add(F.whale(true), 'leap', 'fish', pods, ['#4c6c8c', '#e4eef4'], skin); splash(pods, 26);
   const boats = scatter(26, 170, (x, z) => item(x, 0.25, z, r(1, 2), r(-0.3, 0.3))); w.add(F.hull(), 'hull', 'stone', boats, '#7a4a2c', o).add(F.sail(), 'sail', 'cloth', boats, ['#ffffff', '#ffe0c0', '#e86a4a'], o);
   w.flock('flock', { groups: 6, n: 150, radius: 7, high: 10, wings: F.birdWings(), colors: '#ffffff', size: [0.8, 1.1], place: 1 }); return w;
 }

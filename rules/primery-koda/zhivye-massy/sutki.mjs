@@ -19,7 +19,7 @@ const KEYS = [
   [225, '#4c4a80', '#10163a', '#ff7a5c', '#8f8fd8', 0.62, 0.75, -0.16, -0.05],
 ];
 export class Sutki {
-  constructor(scene) { this.base = { haze: scene.haze, top: scene.top }; this.clock = 0; this.azimuth = 0.2; this.moonAzimuth = 0.2; }
+  constructor(scene) { this.base = { haze: scene.haze, top: scene.top, light: scene.light }; this.under = scene.under; this.clock = 0; this.azimuth = 0.2; this.moonAzimuth = 0.2; }
   go(part, yaw) { this.clock = PARTS[part][0] + (part === 'day' || part === 'night' ? 18 : 0); this.azimuth = yaw + 0.16; this.moonAzimuth = yaw + 0.05; }
   update(dt, yaw) {
     this.clock = (this.clock + dt) % DAY_LENGTH; const c = this.clock;
@@ -32,6 +32,11 @@ export class Sutki {
     const color = (n, day) => mix(a[n] ? hex(a[n]) : day, b[n] ? hex(b[n]) : day);
     const at = (azimuth, high) => [Math.cos(azimuth) * Math.cos(high), Math.sin(high), Math.sin(azimuth) * Math.cos(high)];
     const sunAt = at(this.azimuth, a[7] + (b[7] - a[7]) * q), moon = at(this.moonAzimuth, a[8] + (b[8] - a[8]) * q), night = Math.max(0, Math.min(1, (mix(a[6], b[6]) - 0.3) / 0.5));
+    if (this.under) { // под водой нет солнца и луны: ночью темнеет, и сияющие рыбы горят ярче всего
+      const low = c < 60 ? c / 60 : c < 105 ? 1 : c < 165 ? 1 - (c - 105) / 60 : 0, d = low * low * (3 - 2 * low), dim = (v, n) => v.map((x, j) => x * (n[j] + (1 - n[j]) * d));
+      return { haze: dim(this.base.haze, [0.2, 0.2, 0.36]), top: dim(this.base.top, [0.12, 0.16, 0.34]), light: this.base.light * (0.34 + 0.66 * d), night: 1 - d };
+    }
+    this.mood = c < 60 ? 1 - Math.max(0, (c - 45) / 15) : c < 105 ? 0 : Math.min(1, (c - 105) / 6); // 0 — дневной вид без изменений
     return { haze: color(1, this.base.haze), top: color(2, this.base.top), sunColor: color(3), tint: color(4), light: mix(a[5], b[5]), stars: mix(a[6], b[6]),
       sunAt, moon, sun: night > 0.6 ? [moon[0], Math.max(0.12, moon[1]), moon[2]] : [sunAt[0], Math.max(0.06, sunAt[1]), sunAt[2]],
       disc: sunAt[1] > -0.3 ? 1 - night * 0.7 : 0, moonOn: c > 150 || c < 14 ? 1 : 0, night };

@@ -9,8 +9,8 @@ const inline = file => {
 };
 const page = read('index.html'), [before, rest] = page.split('<script type="module">'), [main, after] = rest.split('</script>');
 const code = [
-  "'use strict';", 'let M_dvizhok_mjs, M_formy_mjs, M_sceny_mjs, M_sutki_mjs;', inline('dvizhok.mjs'),
-  `M_formy_mjs = (() => { ${inline('formy.mjs')} return M_formy_mjs; })();`, 'const F = M_formy_mjs;', inline('sceny.mjs'), inline('sutki.mjs'),
+  "'use strict';", 'let M_dvizhok_mjs, M_formy_mjs, M_sceny_mjs, M_sutki_mjs, M_ekspress_mjs;', inline('dvizhok.mjs'),
+  `M_formy_mjs = (() => { ${inline('formy.mjs')} return M_formy_mjs; })();`, 'const F = M_formy_mjs;', inline('sceny.mjs'), inline('sutki.mjs'), inline('ekspress.mjs'),
   main.replace(/^import .*$/gm, ''),
 ].join('\n');
 writeFileSync(process.argv[2], `${before}<script>\n(() => {\n${code}\n})();\n</script>${after}`);

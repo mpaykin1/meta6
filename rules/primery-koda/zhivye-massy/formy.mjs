@@ -73,12 +73,6 @@ export const trunk = () => {
   for (let i = 0; i < 4; i++) tube(m, [0.03, 0.5 + i * 0.08, 0], [Math.cos(i * 1.7) * 0.3, 0.85 + i * 0.05, Math.sin(i * 1.7) * 0.3], 0.025, 0.008, 4);
   return m;
 };
-export const crown = () => {
-  const m = [];
-  for (let i = 0; i < 7; i++) ball(m, Math.cos(i * 2.4) * 0.27, 0.95 + Math.sin(i * 2) * 0.14, Math.sin(i * 2.4) * 0.27, 0.26, 0.21, 0.26, 6, 3, 0.55, 0.1);
-  return m;
-};
-export const pine = () => { const m = []; for (let i = 0; i < 4; i++) tube(m, [0, 0.2 + i * 0.2, 0], [0, 0.52 + i * 0.2, 0], 0.3 - i * 0.06, 0.01, 7, i * 0.2, i * 0.25 + 0.2); return m; };
 export function kelp() {
   const m = [];
   for (let s = 0; s < 2; s++) for (let i = 0; i < 9; i++) {
@@ -216,16 +210,81 @@ export function sunHead(part) { // голова смотрит по +z
 export const farBloom = () => { const m = []; for (const [c, s] of [[1, 0], [0, 1]]) { const p = (x, y) => [x * c, y, x * s, y]; quad(m, p(-0.17, 0.82), p(0, 0.66), p(0.17, 0.82), p(0, 1)); } return m; };
 export const farSpike = () => { const m = []; for (let i = 0; i < 4; i++) { const c = Math.cos(i * 1.7), s = Math.sin(i * 1.7), p = (w, y) => [c * (0.16 + y * 0.16) - s * w, y, s * (0.16 + y * 0.16) + c * w, y]; tri(m, p(-0.07, 0.45), p(0.07, 0.45), p(0, 1)); } return m; };
 // ---- новые большие существа и вещи ----
-export const whale = () => {
-  const m = ball([], 0, 0, 0, 1, 0.3, 0.32, 8, 7);
-  for (let i = 0; i < m.length; i += 4) { const k = Math.max(0, -m[i]); m[i + 1] *= 1 - k * 0.7; m[i + 2] *= 1 - k * 0.7; m[i + 3] = k; }
-  for (const s of [-1, 1]) { tri(m, [-0.9, 0, 0, 0.9], [-1.35, 0.02, s * 0.45, 1], [-1.12, 0, 0, 1]); tri(m, [0.35, -0.12, s * 0.25], [-0.1, -0.3, s * 0.75], [0.1, -0.15, s * 0.25]); }
-  tri(m, [-0.1, 0.27, 0], [-0.4, 0.5, 0], [-0.38, 0.2, 0]);
-  return m;
-};
 export const balloon = part => {
   if (part === 'basket') { const m = box([], 0, -1.75, 0, 0.34, 0.28, 0.34); for (const a of [-1, 1]) for (const b of [-1, 1]) tube(m, [a * 0.15, -1.5, b * 0.15], [a * 0.3, -0.85, b * 0.3], 0.012, 0.012, 3); return m; }
   const m = ball([], 0, 0, 0, 1, 1.15, 1, 12, 8);
   for (let i = 0; i < m.length; i += 4) { const k = Math.max(0, -m[i + 1]); m[i] *= 1 - k * 0.12; m[i + 2] *= 1 - k * 0.12; }
+  return m;
+};
+
+// ---- алгоритм елей из «Зимнего экспресса» (zima-ekspress-original.html): ярусы веток, снег лежит отдельным слоем на тех же ветках ----
+export function fir(snow, tiers = 7, branches = 7) {
+  const o = []; let seed = 32487; const rand = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
+  const put = (a, b, c) => tri(o, ...[a, b, c].map(p => [...p, p[1]]));
+  for (let k = 0; k < tiers; k++) {
+    const y = 0.12 + k * 0.81 / tiers, r = (1 - y) * 0.59;
+    for (let j = 0; j < branches; j++) {
+      const a = j * 6.283 / branches + k * 1.27 + (rand() - 0.5) * 0.3, rr = r * (0.72 + rand() * 0.35), dx = Math.cos(a), dz = Math.sin(a), tx = -dz, tz = dx;
+      const p = [dx * rr, y - 0.03 - rand() * 0.045, dz * rr], root = [0, y + 0.16, 0], l = [dx * rr * 0.54 + tx * rr * 0.42, y + 0.01, dz * rr * 0.54 + tz * rr * 0.42];
+      const q = [dx * rr * 0.54 - tx * rr * 0.42, y + 0.01, dz * rr * 0.54 - tz * rr * 0.42], ridge = [dx * rr * 0.43, y + 0.066, dz * rr * 0.43];
+      if (!snow) { put(root, l, ridge); put(l, p, ridge); put(root, ridge, q); put(ridge, p, q); put(l, q, p); continue; }
+      const up = (v, f, h) => [v[0] * f, v[1] + h, v[2] * f], R = up(root, 1, 0.008), L = up(l, 0.88, 0.015), Q = up(q, 0.88, 0.015), G = up(ridge, 1, 0.012), P = up(p, 0.94, 0.018);
+      put(R, L, G); put(G, L, P); put(R, G, Q); put(G, P, Q);
+    }
+  }
+  return tube(o, [0, -0.06, 0], [0, 0.4, 0], 0.035, 0.02, 5);
+}
+// Тот же приём для лиственных деревьев: крона из сотни согнутых веточек, а не из шаров.
+export const crown = () => {
+  const m = [];
+  for (let i = 0; i < 120; i++) {
+    const c = i % 9, cx = c ? Math.cos(c * 2.4) * 0.27 : 0, cy = c ? 0.92 + Math.sin(c * 2) * 0.13 : 1.08, cz = c ? Math.sin(c * 2.4) * 0.27 : 0;
+    const a = i * 2.39996, up = 1 - 1.7 * ((i * 0.618) % 1), f = Math.sqrt(Math.max(0.05, 1 - up * up)), d = [Math.cos(a) * f, up, Math.sin(a) * f];
+    const s = norm(cross(d, [0.2, 1, 0.1])), at = (k, w, h) => [cx + d[0] * k + s[0] * w, cy + d[1] * k * 0.8 + h, cz + d[2] * k + s[2] * w, 0.55];
+    const root = at(0.07, 0, 0.03), tip = at(0.31, 0, -0.04), mid = at(0.2, 0, 0.06); tri(m, root, at(0.19, 0.12, -0.03), mid); tri(m, mid, at(0.19, 0.12, -0.03), tip); tri(m, root, mid, at(0.19, -0.12, -0.03)); tri(m, mid, tip, at(0.19, -0.12, -0.03));
+  }
+  return m;
+};
+
+// ---- породы рыб. Нос по +z, длина около 0.6, дальше размер задаёт экземпляр ----
+export function fish({ tall = 0.13, thick = 0.06, long = 0.28, tail = 0.15, fin = 0.1, low = 0.06, n = 5, rings = 4, fork = 0.6 } = {}) {
+  const m = ball([], 0, 0, 0, thick, tall, long, n, rings);
+  for (let i = 0; i < m.length; i += 4) { const k = Math.max(0, -m[i + 2] / long); m[i + 1] *= 1 - k * 0.45; m[i + 3] = Math.max(0, 0.35 - m[i + 2]) * 0.8; }
+  const e = -long * 0.86, t = e - tail * 1.1; // хвост с вырезом, спинной и нижний плавники
+  tri(m, [0, 0, e, 0.6], [0, tail, t, 1], [0, 0, e - tail * (1 - fork * 0.6), 0.9]); tri(m, [0, 0, e, 0.6], [0, 0, e - tail * (1 - fork * 0.6), 0.9], [0, -tail, t, 1]);
+  if (fin) tri(m, [0, tall * 0.85, long * 0.3, 0.1], [0, tall + fin, -long * 0.35, 0.4], [0, tall * 0.5, -long * 0.6, 0.5]);
+  if (low) tri(m, [0, -tall * 0.85, 0, 0.2], [0, -tall - low, -long * 0.5, 0.5], [0, -tall * 0.5, -long * 0.6, 0.5]);
+  for (const s of [-1, 1]) tri(m, [s * thick * 0.9, -0.02, long * 0.35], [s * (thick + 0.09), -0.06, 0.0, 0.2], [s * thick * 0.9, -0.05, long * 0.2]);
+  return m;
+}
+export const shark = () => { // рыба-молот
+  const m = fish({ tall: 0.07, thick: 0.065, long: 0.36, tail: 0.14, fin: 0.1, low: 0.02, n: 7, rings: 6, fork: 1 }); box(m, 0, -0.012, 0.33, 0.3, 0.03, 0.07);
+  for (const s of [-1, 1]) tri(m, [s * 0.05, -0.02, 0.14], [s * 0.26, -0.06, -0.05], [s * 0.05, -0.03, 0]); return m;
+};
+export const angler = () => { const m = fish({ tall: 0.17, thick: 0.13, long: 0.24, tail: 0.11, n: 7, rings: 5 }); tube(m, [0, 0.14, 0.1], [0, 0.31, 0.24], 0.008, 0.006, 3); tube(m, [0, 0.31, 0.24], [0, 0.26, 0.36], 0.006, 0.005, 3); return ball(m, 0, 0.23, 0.37, 0.045, 0.045, 0.045, 6, 4); };
+export const puffer = () => { const m = fish({ tall: 0.19, thick: 0.18, long: 0.22, tail: 0.08, fin: 0.04, low: 0, n: 8, rings: 5 }); for (let i = 0; i < 26; i++) { const a = i * 2.4, y = 1 - 2 * (i + 0.5) / 26, f = Math.sqrt(1 - y * y), d = [Math.cos(a) * f, y, Math.sin(a) * f]; tube(m, d.map(v => v * 0.17), d.map(v => v * 0.27), 0.014, 0.001, 3); } return m; };
+export const lionfish = () => { const m = fish({ tall: 0.1, tail: 0.12, fin: 0 }); for (let i = 0; i < 9; i++) tri(m, [0, 0.07, 0.16 - i * 0.035], [0, 0.34 - Math.abs(i - 3) * 0.02, 0.06 - i * 0.045, 0.5], [0, 0.07, 0.14 - i * 0.035]); for (const s of [-1, 1]) for (let i = 0; i < 7; i++) tri(m, [s * 0.05, 0, 0.1], [s * (0.34 - i * 0.02), 0.16 - i * 0.07, -0.05 - i * 0.03, 0.5], [s * 0.05, -0.02, 0.07]); return m; };
+export const seahorse = () => { const m = []; let a = [0, 0.2, 0.02]; ball(m, 0, 0.25, 0.04, 0.045, 0.055, 0.06, 5, 3); tube(m, [0, 0.24, 0.08], [0, 0.21, 0.19], 0.025, 0.014, 4); for (let i = 1; i <= 9; i++) { const k = i / 9, b = [0, 0.2 - k * 0.48 + (k > 0.8 ? (k - 0.8) * 0.6 : 0), 0.02 + 0.07 * Math.sin(k * 3) - (k > 0.6 ? 0 : 0) + k * k * 0.1]; tube(m, a, b, 0.07 * (1.1 - k), 0.07 * (1 - k) + 0.006, 5, k * 0.2, k * 0.25); a = b; } tri(m, [0, 0.1, -0.02], [0, 0.06, -0.13, 1], [0, -0.04, -0.02]); return m; };
+export const eel = () => { const m = []; for (let i = 0; i < 12; i++) { const k = i / 12, j = (i + 1) / 12; tube(m, [0, 0, 0.35 - k * 1.3], [0, 0, 0.35 - j * 1.3], 0.045 * Math.sqrt(1.05 - k), 0.045 * Math.sqrt(1.05 - j), 5, k * 1.1, j * 1.1); } return ball(m, 0, 0, 0.36, 0.045, 0.045, 0.07, 5, 3); };
+export const squid = () => { const m = ball([], 0, 0, 0.05, 0.085, 0.085, 0.26, 7, 5); for (const s of [-1, 1]) tri(m, [0, 0, 0.3], [s * 0.2, 0, 0.16], [0, 0, 0.1]); for (let i = 0; i < 8; i++) { const c = Math.cos(i * 0.785) * 0.05, s = Math.sin(i * 0.785) * 0.05; tube(m, [c, s, -0.17], [c * 2, s * 2, -0.5 - (i % 2) * 0.14], 0.016, 0.003, 3, 0.2, 1); } return m; };
+// ---- кит и дельфин: нос по +x ----
+export function whale(dolphin = false) {
+  const m = [], N = 12, R = 14, at = (i, j) => {
+    const k = i / R, x = 1 - k * 2.1, a = j * TAU / N, body = Math.pow(Math.sin(Math.min(1, k * 1.55 + 0.05) * Math.PI / 2), 0.7) * Math.pow(Math.max(0, 1 - k), 0.75) * 0.46 + 0.015;
+    const beak = dolphin && k < 0.14 ? 0.45 : 1; return [x, Math.cos(a) * body * 0.9 * beak - (dolphin && k < 0.14 ? 0.04 : 0), Math.sin(a) * body * beak, Math.max(0, k - 0.45) * 1.8];
+  };
+  for (let i = 0; i < R; i++) for (let j = 0; j < N; j++) quad(m, at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1));
+  for (const s of [-1, 1]) {
+    quad(m, [-1, 0, 0, 1], [-1.14, 0.02, s * 0.3, 1], [-1.36, 0.04, s * 0.52, 1], [-1.2, 0.02, s * 0.12, 1]); // хвост
+    const f = dolphin ? 0.5 : 1; quad(m, [0.42, -0.14, s * 0.24], [0.2, -0.2 * f, s * (0.3 + 0.3 * f)], [-0.1, -0.3 * f, s * (0.3 + 0.55 * f)], [0.22, -0.15, s * 0.26]);
+  }
+  const x = dolphin ? 0 : -0.35, h = dolphin ? 0.3 : 0.13; tri(m, [x + 0.12, 0.24, 0], [x - 0.22, 0.26 + h, 0], [x - 0.2, 0.2, 0]); return m;
+}
+export const beam = () => { const m = []; for (const z of [-0.3, 0.3]) for (let i = 0; i < 8; i++) { const p = (k, f) => [1.05 + f * 5.5, 0.42 - f * 0.2 + Math.sin(k * TAU / 8) * (0.05 + f * 0.5), z + Math.cos(k * TAU / 8) * (0.05 + f * 0.85), f]; quad(m, p(i, 0), p(i + 1, 0), p(i + 1, 1), p(i, 1)); } return m; };
+export const camel = () => { // горбы, длинная шея, поклажа остаётся цветом каравана
+  const m = ball([], 0, 0.98, 0, 0.5, 0.2, 0.18, 8, 5); for (const x of [-0.17, 0.17]) ball(m, x, 1.17, 0, 0.14, 0.17, 0.1, 6, 4);
+  tube(m, [0.4, 0.98, 0], [0.62, 0.92, 0], 0.12, 0.085, 6); tube(m, [0.62, 0.92, 0], [0.8, 1.42, 0], 0.085, 0.055, 6); ball(m, 0.9, 1.45, 0, 0.15, 0.07, 0.065, 6, 4);
+  for (const s of [-1, 1]) tri(m, [0.8, 1.5, s * 0.03], [0.79, 1.57, s * 0.06], [0.76, 1.49, s * 0.05]); tube(m, [-0.48, 1.0, 0], [-0.58, 0.68, 0], 0.025, 0.015, 4);
+  for (const x of [-0.34, 0.34]) for (const z of [-0.1, 0.1]) { tube(m, [x, 0.92, z], [x, 0.48, z], 0.07, 0.042, 5, 0, 0.5); tube(m, [x, 0.48, z], [x, 0, z], 0.042, 0.035, 5, 0.5, 1); }
   return m;
 };
