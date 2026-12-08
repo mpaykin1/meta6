@@ -117,6 +117,7 @@ _как игра играется: открытие мира, польза ве�
 - [DRAKON_I_LUCHNIK.md](rules/02-igrovye-mekhaniki/DRAKON_I_LUCHNIK.md) — как делать боссов и боевые умения героя
 - [UNIVERSAL.md](rules/02-igrovye-mekhaniki/UNIVERSAL.md) — универсальные улучшения U1–U6 для всех игр
 - [FIX_EKRAN.md](rules/02-igrovye-mekhaniki/FIX_EKRAN.md) — экран телефона не должен тянуться (полный контракт — fix.md)
+- [UMNYE_KNOPKI.md](rules/02-igrovye-mekhaniki/UMNYE_KNOPKI.md) — **УМНЫЕ КНОПКИ (08.12.2026):** не больше трёх кнопок, одна кнопка — один смысл, без смахов; машина едет туда, куда тянешь; защита от случайных нажатий
 - [UPRAVLENIE_TELEFON.md](rules/02-igrovye-mekhaniki/UPRAVLENIE_TELEFON.md) — джойстик двигает героя, камера плавно следует, кнопки — иконки
 - [PROGRESSIVE_UNLOCK.md](rules/02-igrovye-mekhaniki/PROGRESSIVE_UNLOCK.md) — ПОСТЕПЕННО — подробности и пример
 - [UNIVERSAL_UPGRADES.md](rules/02-igrovye-mekhaniki/UNIVERSAL_UPGRADES.md) — каталог универсальных улучшений и атак
@@ -166,6 +167,7 @@ _переиспользовать готовое, брать источник в
 - [PERECHEN_OBEKTOV.md](rules/06-rabota-ii-s-kodom/PERECHEN_OBEKTOV.md) — списки объектов — только из открытого источника, не по памяти
 - [NOVYY_UROVEN.md](rules/06-rabota-ii-s-kodom/NOVYY_UROVEN.md) — перед новым уровнем пересчитать всё, что есть: было N — осталось N
 - [NE_MENYAT_NEZAPROSHENNOE.md](rules/06-rabota-ii-s-kodom/NE_MENYAT_NEZAPROSHENNOE.md) — делать только то, что просили
+- [BOT_SYUZHETA.md](rules/06-rabota-ii-s-kodom/BOT_SYUZHETA.md) — **БОТ СЮЖЕТА (08.12.2026):** бот проходит сюжетную игру управлением игрока, ≥ 3 кругов, все финалы, WebKit, снимки глазами
 - [NE_LOMAT_RABOCHEE.md](rules/06-rabota-ii-s-kodom/NE_LOMAT_RABOCHEE.md) — **НЕ ЛОМАТЬ РАБОЧЕЕ (15.11.2026):** новое — только слоем поверх старого (обернуть, не переписывать); после каждого изменения бот-проверщик играет всё, старое и новое, 0 ошибок; каждая версия — отдельный файл
 - [PESOCHNITSA_GPT.md](rules/06-rabota-ii-s-kodom/PESOCHNITSA_GPT.md) — **ПЕСОЧНИЦА:** ChatGPT работает только в `mpaykin1/meta6-lab` (ветка на идею, бот, карточка в LAB_QUEUE.md), в `meta6` — только чтение; забирает в `meta6` только Claude
 - [TABLITSA_ZADACH.md](rules/06-rabota-ii-s-kodom/TABLITSA_ZADACH.md) — **ТАБЛИЦА ЗАДАЧ (10.11.2026):** каждая взятая ChatGPT задача — строка в ZADACHI.md; сторож показывает готово / завис
