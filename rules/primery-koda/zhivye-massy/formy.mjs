@@ -125,7 +125,14 @@ export const person = () => {
   return m;
 };
 export const umbrella = () => { const m = tube([], [0, 1.2, 0], [0, 2, 0], 0.015, 0.015, 3); for (let i = 0; i < 8; i++) { const p = k => [Math.cos(k * TAU / 8) * 0.58, 1.78, Math.sin(k * TAU / 8) * 0.58]; tri(m, [0, 2.04, 0], p(i), p(i + 1)); } return m; };
-export const butterfly = () => { const m = []; for (const s of [-1, 1]) { quad(m, [0, 0, 0.1], [s * 0.3, 0, 0.28], [s * 0.34, 0, 0.08], [0, 0, 0]); quad(m, [0, 0, 0], [s * 0.24, 0, -0.02], [s * 0.2, 0, -0.2], [0, 0, -0.08]); } return m; };
+export const butterfly = () => { // круглые верхние и нижние крылья
+  const m = [];
+  for (const s of [-1, 1]) {
+    const p = (x, z) => [s * x, 0, z]; quad(m, p(0, 0.06), p(0.14, 0.27), p(0.32, 0.26), p(0.33, 0.07)); tri(m, p(0, 0.06), p(0.33, 0.07), p(0, -0.02));
+    quad(m, p(0, -0.02), p(0.26, 0.02), p(0.25, -0.17), p(0.1, -0.24)); tri(m, p(0, -0.02), p(0.1, -0.24), p(0, -0.1));
+  }
+  return m;
+};
 
 // ---- предметы ----
 export const cloth = (w = 1.75, h = 0.8, hang = false, n = 12) => {
@@ -161,8 +168,64 @@ export const cloudShape = () => { const m = []; for (let j = 0; j < 6; j++) ball
 export const car = () => { const m = box([], 0, 0.15, 0, 2, 0.45, 0.9); return box(m, -0.1, 0.55, 0, 1, 0.38, 0.78); };
 export const lamps = (x, r = 0.1) => { const m = []; for (const z of [-0.3, 0.3]) ball(m, x, 0.4, z, r, r, r, 5, 2); return m; };
 export const ship = () => { const m = tube([], [0, 0, -0.8], [0, 0, 1], 0.28, 0.02, 6); for (const s of [-1, 1]) tri(m, [0, 0, 0.3], [s * 1.1, 0, -0.7], [0, 0, -0.6]); tri(m, [0, 0, 0], [0, 0.55, -0.8], [0, 0, -0.75]); return m; };
-export const grid = () => { // сетка земли: мелкая рядом, крупная вдали
-  const m = [], n = 64, at = i => { const k = i / n * 2 - 1; return Math.sign(k) * (Math.abs(k) * 50 + Math.pow(Math.abs(k), 4) * 170); };
-  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) quad(m, [at(i), 0, at(j)], [at(i), 0, at(j + 1)], [at(i + 1), 0, at(j + 1)], [at(i + 1), 0, at(j)]);
+export const grid = () => { // неподвижные узлы: рядом шаг 4, у горизонта шаг 40 (четвёртое число 1)
+  const m = [], cells = (n, step, far, skip) => {
+    for (let i = -n; i < n; i++) for (let j = -n; j < n; j++) {
+      if (skip && Math.abs(i + 0.5) < skip && Math.abs(j + 0.5) < skip) continue;
+      const at = (a, b) => [(i + a) * step, 0, (j + b) * step, far];
+      quad(m, at(0, 0), at(0, 1), at(1, 1), at(1, 0));
+    }
+  };
+  cells(36, 4, 0, 0); cells(14, 40, 1, 3);
+  return m;
+};
+
+// ---- цветы больших полей. Стебли и лепестки — разные формы с общими местами ----
+export function lavender(part) {
+  const m = [];
+  for (let i = 0; i < 11; i++) {
+    const a = i * 2.4, d = 0.1 + 0.13 * Math.sqrt(i), lean = d * 1.5, h = 1.05 - d * 0.55 + (i % 3) * 0.05, c = Math.cos(a), s = Math.sin(a);
+    const at = (k, w, side = 0) => [c * (d + (lean - d) * k) - s * w + c * side, h * k, s * (d + (lean - d) * k) + c * w + s * side, k];
+    if (part === 'stem') { tri(m, at(0, -0.02), at(0, 0.02), at(0.72, 0)); continue; }
+    for (const turn of [0, 1]) quad(m, at(0.58, 0), turn ? at(0.74, 0, 0.042) : at(0.74, 0.042), at(1, 0), turn ? at(0.74, 0, -0.042) : at(0.74, -0.042));
+  }
+  return m;
+}
+export function poppy() { // чаша из пяти лепестков
+  const m = [];
+  for (let i = 0; i < 5; i++) {
+    const a = i * TAU / 5, p = (k, d, y) => [Math.cos(a + k) * d, 1 + y, Math.sin(a + k) * d, 1];
+    quad(m, p(0, 0.01, 0), p(-0.62, 0.13, 0.04), p(0, 0.16, 0.05), p(0.62, 0.13, 0.04)); quad(m, p(-0.62, 0.13, 0.04), p(-0.5, 0.2, 0.15), p(0, 0.22, 0.13), p(0, 0.16, 0.05)); quad(m, p(0, 0.16, 0.05), p(0, 0.22, 0.13), p(0.5, 0.2, 0.15), p(0.62, 0.13, 0.04));
+  }
+  return m;
+}
+export function tulip() {
+  const m = [];
+  for (let i = 0; i < 6; i++) {
+    const a = i * TAU / 6, p = (k, d, y) => [Math.cos(a + k) * d, 0.8 + y, Math.sin(a + k) * d, 0.9];
+    quad(m, p(0, 0.02, 0), p(-0.55, 0.1, 0.09), p(0, 0.12, 0.1), p(0.55, 0.1, 0.09)); tri(m, p(-0.55, 0.1, 0.09), p(0, 0.075, 0.27), p(0.55, 0.1, 0.09));
+  }
+  return m;
+}
+export const bigLeaves = () => { const m = blade(0.025, 1, 0); for (let i = 0; i < 4; i++) { const c = Math.cos(i * 1.9), s = Math.sin(i * 1.9), y = 0.12 + i * 0.16, p = (d, w, u) => [c * d - s * w, y + u, s * d + c * w, y + d * 0.4]; quad(m, p(0, 0, 0), p(0.16, -0.07, 0.08), p(0.34, 0, 0.02), p(0.16, 0.07, 0.08)); } return m; };
+export function sunHead(part) { // голова смотрит по +z
+  const m = [], p = (a, d, z) => [Math.cos(a) * d, 1 + Math.sin(a) * d, z, 1];
+  for (let i = 0; i < 12; i++) { const a = i * TAU / 12; if (part === 'disc') tri(m, p(0, 0, 0.09), p(a, 0.11, 0.06), p(a + TAU / 12, 0.11, 0.06)); else quad(m, p(a - 0.2, 0.1, 0.05), p(a, 0.2, 0.05), p(a, 0.28, 0.02), p(a + 0.2, 0.14, 0.05)); }
+  return m;
+}
+export const farBloom = () => { const m = []; for (const [c, s] of [[1, 0], [0, 1]]) { const p = (x, y) => [x * c, y, x * s, y]; quad(m, p(-0.17, 0.82), p(0, 0.66), p(0.17, 0.82), p(0, 1)); } return m; };
+export const farSpike = () => { const m = []; for (let i = 0; i < 4; i++) { const c = Math.cos(i * 1.7), s = Math.sin(i * 1.7), p = (w, y) => [c * (0.16 + y * 0.16) - s * w, y, s * (0.16 + y * 0.16) + c * w, y]; tri(m, p(-0.07, 0.45), p(0.07, 0.45), p(0, 1)); } return m; };
+// ---- новые большие существа и вещи ----
+export const whale = () => {
+  const m = ball([], 0, 0, 0, 1, 0.3, 0.32, 8, 7);
+  for (let i = 0; i < m.length; i += 4) { const k = Math.max(0, -m[i]); m[i + 1] *= 1 - k * 0.7; m[i + 2] *= 1 - k * 0.7; m[i + 3] = k; }
+  for (const s of [-1, 1]) { tri(m, [-0.9, 0, 0, 0.9], [-1.35, 0.02, s * 0.45, 1], [-1.12, 0, 0, 1]); tri(m, [0.35, -0.12, s * 0.25], [-0.1, -0.3, s * 0.75], [0.1, -0.15, s * 0.25]); }
+  tri(m, [-0.1, 0.27, 0], [-0.4, 0.5, 0], [-0.38, 0.2, 0]);
+  return m;
+};
+export const balloon = part => {
+  if (part === 'basket') { const m = box([], 0, -1.75, 0, 0.34, 0.28, 0.34); for (const a of [-1, 1]) for (const b of [-1, 1]) tube(m, [a * 0.15, -1.5, b * 0.15], [a * 0.3, -0.85, b * 0.3], 0.012, 0.012, 3); return m; }
+  const m = ball([], 0, 0, 0, 1, 1.15, 1, 12, 8);
+  for (let i = 0; i < m.length; i += 4) { const k = Math.max(0, -m[i + 1]); m[i] *= 1 - k * 0.12; m[i + 2] *= 1 - k * 0.12; }
   return m;
 };

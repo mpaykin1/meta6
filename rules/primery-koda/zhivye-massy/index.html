@@ -12,10 +12,10 @@ button{font:inherit;color:#fff;border:0;cursor:pointer;-webkit-tap-highlight-col
 #menu{z-index:2;right:calc(12px + env(safe-area-inset-right));top:calc(12px + env(safe-area-inset-top))}
 #next{right:calc(12px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom))}
 #prev{left:calc(12px + env(safe-area-inset-left));bottom:calc(22px + env(safe-area-inset-bottom))}
-#panel{position:fixed;inset:0;overflow:auto;touch-action:pan-y;background:#07101488;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
- padding:calc(20px + env(safe-area-inset-top)) 20px 20px;display:grid;align-content:center;justify-content:center;gap:10px;grid-template-columns:repeat(2,minmax(120px,200px))}
-#panel[hidden]{display:none}#panel button{padding:16px;border-radius:14px;background:#16262ee0;border:1px solid #fff3}
-#panel p{grid-column:1/-1;margin:0 0 6px;text-align:center;color:#dfeaec}#panel .on{background:#e0a02c;color:#1a1000}
+#panel{box-sizing:border-box;padding-top:calc(60px + env(safe-area-inset-top))!important;position:fixed;inset:0;overflow:auto;touch-action:pan-y;background:#07101488;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+ padding:calc(20px + env(safe-area-inset-top)) 20px 20px;display:grid;align-content:start;justify-content:center;gap:8px;grid-template-columns:repeat(2,minmax(120px,210px))}
+#panel[hidden]{display:none}#panel button{padding:12px 8px;border-radius:14px;background:#16262ee0;border:1px solid #fff3}
+#panel p{grid-column:1/-1;margin:8px 0 0;text-align:center;color:#ffd27a;font-weight:bold}#panel .on{background:#e0a02c;color:#1a1000}
 #shade{position:fixed;inset:0;background:#0b1418;pointer-events:none;transition:opacity .5s}
 #error{position:fixed;inset:0;display:grid;place-items:center;padding:24px}#error:empty{display:none}
 </style></head><body><canvas id="view"></canvas><div id="shade"></div>
@@ -26,18 +26,25 @@ button{font:inherit;color:#fff;border:0;cursor:pointer;-webkit-tap-highlight-col
 <script type="module">
 import { create, groundHeight } from './dvizhok.mjs';
 import { WORLDS } from './sceny.mjs';
+import { Sutki, PARTS } from './sutki.mjs';
 
-const NAMES = { meadow: 'Луг', sea: 'Море', city: 'Город', space: 'Космос', shore: 'Берег', fire: 'Пекло', desert: 'Пустыня', winter: 'Зима' };
+const NAMES = { lavender: 'Лаванда', poppies: 'Маки', sunflowers: 'Подсолнухи', tulips: 'Тюльпаны', butterflies: 'Бабочки', sakura: 'Сакура', festival: 'Шары и салют', ocean: 'Киты',
+  meadow: 'Луг', shore: 'Берег', desert: 'Пустыня', winter: 'Зима', sea: 'Под водой', city: 'Город', space: 'Космос', fire: 'Пекло' };
+const TIMES = { sunrise: 'Восход', day: 'День', sunset: 'Закат', night: 'Ночь' };
 const $ = id => document.getElementById(id), canvas = $('view'), keys = Object.keys(WORLDS);
 let engine = null, scene = null, key = keys[0], time = 20, last = 0, yaw = 0.5, turn = 0, tilt = 0, quality = matchMedia('(pointer: coarse)').matches ? 0.5 : 1, sharp = 1, slow = 16, frames = 0;
-let finger = null, power = 0, hero = [0, 0], focus = null, basis = null, busy = false;
+let finger = null, power = 0, hero = [0, 0], focus = null, basis = null, busy = false, sutki = null, part = 'sunrise', idle = 9, shot = [0, 0, 0];
+const SHOTS = [[0, 0.02, 0], [3.5, -0.05, 0.25], [0.2, 0.1, -0.2], [6, -0.12, -0.3], [1, 0.16, 0.15], [0, 0, 0]]; // кинополёт из атласа: выше, ниже, в сторону
 const pos = [0, 4, 0];
 function ground(x, z) { return Math.max(groundHeight(scene, x, z), scene.water ?? -99); }
 function open(name) {
   key = name; focus = null; scene = WORLDS[name](); engine.load(scene);
+  if (sutki) part = Object.keys(PARTS).find(k => sutki.clock < PARTS[k][1]);
+  const clock = sutki && sutki.clock; sutki = scene.cycle ? new Sutki(scene) : null;
   pos[0] = 12; pos[2] = scene.street ? 0 : 12; yaw = scene.street ? 0 : 0.5; turn = 0; tilt = 0;
   const dry = () => [0, 8, 16, 24, 32].every(k => groundHeight(scene, pos[0] + k * Math.cos(yaw), pos[2] + k * Math.sin(yaw)) > (scene.water ?? -99) + 0.4);
   for (let i = 0; i < 400 && !dry(); i++) { pos[0] = 5 + i * 1.7; pos[2] = 14 + i % 9 * 4; } // начинаем на суше pos[1] = ground(pos[0], pos[2]) + scene.eyeHeight;
+  if (sutki) { sutki.go(part, yaw); if (clock) sutki.clock = clock; }
 }
 function go(name) {
   if (busy) return; busy = true; $('panel').hidden = true; $('shade').style.opacity = 1;
@@ -47,13 +54,18 @@ const step = d => go(keys[(keys.indexOf(key) + d + keys.length) % keys.length]);
 $('next').onclick = () => step(1); $('prev').onclick = () => step(-1);
 $('menu').onclick = () => {
   const p = $('panel'); p.hidden = !p.hidden; p.textContent = '';
-  const text = document.createElement('p'); text.textContent = 'Веди пальцем, чтобы повернуть. Трава пригнётся, стаи разлетятся.'; p.append(text);
-  for (const name of keys) { const b = document.createElement('button'); b.textContent = NAMES[name]; b.className = name === key ? 'on' : ''; b.onclick = () => go(name); p.append(b); }
+  const title = text => { const e = document.createElement('p'); e.textContent = text; p.append(e); };
+  const button = (text, on, run) => { const b = document.createElement('button'); b.textContent = text; b.className = on ? 'on' : ''; b.onclick = run; p.append(b); };
+  if (sutki) {
+    title('Время'); const now = Object.keys(PARTS).find(k => sutki.clock < PARTS[k][1]);
+    for (const k in TIMES) button(TIMES[k], k === now, () => { sutki.go(k, yaw); p.hidden = true; });
+  }
+  title('Миры'); for (const name of keys) button(NAMES[name], name === key, () => go(name));
 };
 canvas.addEventListener('pointerdown', e => { if (finger) return; finger = { id: e.pointerId, x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); });
 canvas.addEventListener('pointermove', e => {
   if (!finger || e.pointerId !== finger.id) return;
-  turn += (e.clientX - finger.x) * 0.0022; tilt = Math.max(-0.5, Math.min(0.6, tilt + (e.clientY - finger.y) * 0.002)); finger.x = e.clientX; finger.y = e.clientY;
+  idle = 0;  turn += (e.clientX - finger.x) * 0.0022; tilt = Math.max(-0.5, Math.min(0.6, tilt + (e.clientY - finger.y) * 0.002)); finger.x = e.clientX; finger.y = e.clientY;
 });
 for (const type of ['pointerup', 'pointercancel']) canvas.addEventListener(type, e => { if (finger && e.pointerId === finger.id) finger = null; });
 addEventListener('keydown', e => { if (e.code === 'ArrowRight') step(1); if (e.code === 'ArrowLeft') step(-1); });
@@ -80,11 +92,13 @@ function frame(now) {
   focus = focus ? focus.map((f, i) => f + (ahead[i] - f) * Math.min(1, dt * 0.8)) : ahead;
   power += ((finger ? 1 : 0) - power) * Math.min(1, dt * 5);
   if (finger && basis) { const p = touchGround(); hero = hero.map((h, i) => h + (p[i] - h) * Math.min(1, dt * 10)); }
-  const target = [pos[0] + Math.cos(yaw) * 10, pos[1] + tilt * 10 + 0.4, pos[2] + Math.sin(yaw) * 10];
-  basis = engine.draw({ time, eye: pos, target, hero: [hero[0], hero[1], 0.16, power], focus }, quality);
+  idle += dt; const n = time / 10, a = SHOTS[Math.floor(n) % SHOTS.length], b = SHOTS[(Math.floor(n) + 1) % SHOTS.length], q = n % 1, ease = q * q * (3 - 2 * q);
+  const free = idle > 6 && !scene.street ? 1 : 0; shot = shot.map((s, i) => s + ((a[i] + (b[i] - a[i]) * ease) * free - s) * Math.min(1, dt * 0.8));
+  const eye = [pos[0], pos[1] + shot[0], pos[2]], way = yaw + shot[2], target = [eye[0] + Math.cos(way) * 10, eye[1] + (tilt + shot[1]) * 10 + 0.9, eye[2] + Math.sin(way) * 10];
+  basis = engine.draw({ time, eye, target, sky: sutki && sutki.update(dt, yaw), hero: [hero[0], hero[1], 0.16, power], focus }, quality);
 }
 try {
-  engine = create(canvas); const asked = location.hash.slice(1); open(WORLDS[asked] ? asked : key); $('shade').style.opacity = 0;
+  engine = create(canvas); const [asked, when, plus] = location.hash.slice(1).split('-'); if (PARTS[when]) part = when; open(WORLDS[asked] ? asked : key); if (sutki && plus) sutki.clock = PARTS[part][0] + Number(plus); $('shade').style.opacity = 0;
   canvas.addEventListener('webglcontextlost', e => e.preventDefault()); canvas.addEventListener('webglcontextrestored', () => location.reload());
   requestAnimationFrame(frame);
 } catch (e) { $('shade').style.opacity = 0; $('error').textContent = 'Этот телефон не показывает 3D. ' + e.message; }

@@ -1,4 +1,4 @@
-// Восемь миров на одном движке. Свой мир: скопируй похожую сцену, поменяй цвета, формы и количества.
+// Шестнадцать миров на одном движке. Свой мир: скопируй похожую сцену, поменяй цвета, формы и количества.
 import { MOTION, LOOK } from './dvizhok.mjs';
 import * as F from './formy.mjs';
 
@@ -23,7 +23,7 @@ class World {
   land(look, colors, patch = 0) { return this.add(F.grid(), 'ground', look, [item(0, 0, 0)], colors, { patch }); }
   pool(look, colors) { return this.add(F.grid(), 'ground', look, [item(0, 0, 0)], colors, { place: 2 }); }
   // Поле: густо рядом, кустами вдали. Всего два вызова отрисовки на десятки тысяч травинок.
-  field(colors, { patch = 0.05, size = [0.45, 0.95], n = 13000, look = 'leaf', motion = 'grass', bend = 0.5, speed = 1 } = {}) {
+  field(colors, { patch = 0.05, size = [0.45, 0.95], n = 12000, look = 'leaf', motion = 'grass', bend = 0.5, speed = 1 } = {}) {
     this.add(F.blade(), motion, look, rows(n, 46, size, bend), colors, { area: 46, patch, speed });
     const wide = size.map(s => s * 1.25);
     return this.add(F.tuft(), motion, look, rows(n * 0.42, 130, wide, bend), colors, { area: 130, patch, speed });
@@ -36,7 +36,7 @@ class World {
   }
   // Стаи: groups стай по n особей, радиус, высота.
   flock(kind, { groups = 3, n = 300, radius = 7, high = 12, size = [0.7, 1], colors = '#20242c', wings, place = 0, speed = 1,
-    look = 'plain' } = {}) {
+    look = 'plain', body = true } = {}) {
     const items = Array.from({ length: groups * n }, (_, i) => {
       const a = r(0, TAU), b = Math.acos(r(-1, 1)), d = Math.cbrt(rnd());
       return item(Math.sin(b) * Math.cos(a) * d, Math.cos(b) * d, Math.sin(b) * Math.sin(a) * d, r(...size), 0, radius,
@@ -44,7 +44,31 @@ class World {
     });
     const o = { place, speed };
     if (wings) this.add(wings, kind, look, items, colors, o);
-    return this.add(kind === 'school' ? (this.fishMesh || F.fishBody()) : F.birdBody(), kind, look, items, colors, o);
+    if (!body) return this;
+    return this.add(kind === 'school' ? F.fishBody() : F.birdBody(), kind, look, items, colors, o);
+  }
+  // Большие стаи бабочек. Сколько цветов — столько стай, внутри стаи цвет один.
+  butterflies(colors, n = 420, o = {}) {
+    for (const color of colors) {
+      this.swarm = (this.swarm || 20) + 1;
+      const first = this.groups.length;
+      this.flock('flock', { groups: 1, n, radius: 6.5, high: 3.5 + this.swarm % 3 * 1.3, size: [0.4, 0.7], colors: color, wings: F.butterfly(), body: false, look: 'wing', place: 1, speed: 0.8, ...o });
+      const items = this.groups[first].items; for (let i = 7; i < items.length; i += 8) items[i] += this.swarm * 1.37 - (this.swarm * 1.37) % 1;
+    }
+    return this;
+  }
+  // Поле цветов одного цвета: вблизи настоящие цветы, дальше простые, у горизонта сплошной цвет земли.
+  bloom({ color, leaf = '#4c7a34', soil = '#6a5440', parts, far = F.farBloom(), n = 2400, farN = 5200, size = [0.6, 0.9], rows: lines = false, motion = 'grass', bend = 0.35, area = 28.8 }) {
+    this.add(F.grid(), 'ground', 'bloom', [item(0, 0, 0)], [soil, color, leaf], { patch: lines ? -1 : 0 });
+    const plant = (count, side, grow) => scatter(count, side, (x, z) => item(x, -0.04, lines ? Math.floor(z / 2.4) * 2.4 + 1.2 + r(-0.42, 0.42) : z, r(...size) * grow, r(0, TAU), bend));
+    const near = plant(n, area, 1), place = lines ? 5 : 1;
+    for (const [mesh, tone] of parts) this.add(mesh, motion, 'leaf', near, tone || color, { area, place });
+    return this.add(far, 'grass', 'leaf', plant(farN, area * 4, 1.15), color, { area: area * 4, place, from: area * 0.42 });
+  }
+  trees(n, colors, size = [4, 7], area = 170) {
+    const list = rows(n, area, size, 0.12);
+    this.add(F.trunk(), 'still', 'stone', list, '#4a362a', { area }).add(F.crown(), 'grass', 'leaf', list, colors, { area });
+    return list;
   }
   herd(mesh, colors, { n = 40, speed = 4, size = [0.9, 1.2], jump = 0.35, band = 14, area = 150, look = 'plain', items } = {}) {
     const list = items || Array.from({ length: n }, () => {
@@ -63,7 +87,7 @@ class World {
 
 function meadow() {
   seed = 11;
-  const w = new World({ hill: 2.2, river: true, water: -0.35, haze: hex('#cfd9c4'), top: hex('#3f86b8'), sun: [-0.6, 0.35, 0.5],
+  const w = new World({ cycle: true, hill: 2.2, river: true, water: -0.35, haze: hex('#cfd9c4'), top: hex('#3f86b8'), sun: [-0.6, 0.35, 0.5],
     sunColor: hex('#ffd9a0'), light: 1.12, fog: 0.011, eyeHeight: 3.4 });
   const grass = ['#4f9a35', '#d9b23c', '#b04a7c'];
   w.land('meadow', grass, 0.05).pool('water', ['#2a9a8c', '#0b3d50', '#8fe0c4']).field(grass);
@@ -71,7 +95,7 @@ function meadow() {
   w.add(F.fern(), 'grass', 'leaf', rows(260, 70, [0.6, 1.1], 0.3), ['#2f7a3a', '#4d8f2e'], { area: 70 });
   const reeds = scatter(260, 120, (x, z) => item(x, -0.3, (z > 60 ? 1 : -1) * r(5.5, 7.5), r(1, 1.8), r(0, 6), 0.3));
   w.add(F.tuft(), 'grass', 'leaf', reeds, ['#6f8f3a', '#9a8a3c'], { area: 120, place: 3 });
-  const trees = rows(56, 160, [4, 7], 0.12), far = { area: 160 };
+  const trees = rows(42, 160, [4, 7], 0.12), far = { area: 160 };
   w.add(F.trunk(), 'still', 'stone', trees, '#5a4030', far).add(F.crown(), 'grass', 'leaf', trees, ['#3d7a30', '#c98a2c', '#b5502c'], far);
   w.add(F.petals(2, 0.12), 'leafFall', 'leaf', trees.flatMap(t => [1, 2, 3, 4].map(() => item(t[0] + r(-1.5, 1.5), t[3] * 0.8, t[2] + r(-1.5, 1.5), 1,
     0, r(0.1, 0.2), t[3] * 0.8))), ['#e0912c', '#c9502c'], far);
@@ -87,10 +111,11 @@ function meadow() {
   const flags = rows(9, 160, [1.2, 1.6], 1).map(f => { f[4] = 0; return f; });
   w.add(F.pole(3), 'still', 'stone', flags, '#6a4a30', far);
   w.add(F.cloth(), 'flag', 'cloth', flags.map(f => item(f[0], 3 * f[3], f[2], f[3], 0)), ['#c8402c', '#2c6ac8', '#e0b02c'], far);
-  w.flock('flock', { groups: 4, n: 260, radius: 8, high: 13, wings: F.birdWings(), colors: ['#2a2e38', '#3a3f4c'] });
+  w.flock('flock', { groups: 4, n: 200, radius: 8, high: 13, wings: F.birdWings(), colors: ['#2a2e38', '#3a3f4c'] });
   w.add(F.birdWings(), 'bird', 'plain', scatter(16, 90, (x, z) => item(x, r(4, 7), z, 1.1)), '#f5f5f0', { area: 90, place: 0 });
-  w.add(F.butterfly(), 'butterfly', 'leaf', rows(130, 44, [0.5, 0.9], 1), ['#ff9d2e', '#5bb8ff', '#fff3a0'], { area: 44 });
+  w.add(F.butterfly(), 'butterfly', 'wing', rows(130, 44, [0.5, 0.9], 1), ['#ff9d2e', '#5bb8ff', '#fff3a0'], { area: 44 });
   w.herd(F.beast(), ['#9a6a3c', '#7a5030', '#b58a5c'], { n: 42, speed: 5 });
+  w.butterflies(['#ff8a1c', '#3c8aff'], 260);
   w.add(F.cloudShape(), 'cloud', 'cloud', scatter(14, 220, (x, z) => item(x, r(24, 34), z, r(2.5, 5))), '#ffffff', { area: 220, place: 0 });
   w.add(F.ball([], 0, 0, 0, 0.05, 0.05, 0.05, 4, 3), 'rise', 'flicker', rows(220, 46, [0.5, 1], 0.14, 1.6), '#fff2b0', { area: 46 });
   return w.air('mist', 60, '#f2f6ea', { size: [4, 8], glow: 0.14, rate: [0.03, 0.07], place: 3, y: [0.3, 0.8], area: 120 });
@@ -173,6 +198,10 @@ function space() {
   const gates = [item(40, 3, 30, 2.4, 0.3), item(110, 3, 100, 2.8, -0.5)], far = { area: 150 };
   w.add(F.ring(), 'rock', 'stone', gates, '#8a80a8', far).add(F.disc(), 'rock', 'portal', gates, ['#12305c', '#5ab0ff'], far);
   w.add(F.ball([], 0, 0, 0, 0.1, 0.1, 0.1, 5, 3), 'orbit', 'rune', gates.flatMap(g => Array.from({ length: 30 }, (_, i) => item(g[0], g[1], g[2], 1.5, 0, 3.6 * r(0.95, 1.1), 1, i / 30))), '#6affff', far);
+  // энергетические стены между кристаллами
+  const walls = rows(14, 120, [1.3, 2], 1);
+  w.add(F.box([], 0, 0.1, 0, 3, 1.5, 0.03), 'still', 'portal', walls, ['#0c2048', '#4ab0ff'], { area: 120 });
+  w.add([-1.5, 1.5].flatMap(x => F.crystal().map((v, i) => (i % 4 === 0 ? v * 1.6 + x : i % 4 === 1 ? v * 2 : v * 1.6))), 'still', 'ice', walls, ['#2a6aff', '#8ac8ff', '#7affff'], { area: 120 });
   // летающие острова, с половины стекают светящиеся водопады
   const isles = scatter(50, 130, (x, z) => item(x, r(6, 14), z, r(1.6, 3.6), r(0, 6)));
   w.add(F.stone(), 'rock', 'stone', isles, ['#5a4a7a', '#4a5a8a'], { area: 130 });
@@ -209,7 +238,7 @@ function fire() {
 
 function desert() {
   seed = 67;
-  const w = new World({ hill: 5, haze: hex('#f0cf9c'), top: hex('#3a7ab0'), sun: [0.7, 0.4, 0.2], sunColor: hex('#ffe0a0'), light: 1.15, fog: 0.009, ridge: 1.5,
+  const w = new World({ cycle: true, hill: 5, haze: hex('#f0cf9c'), top: hex('#3a7ab0'), sun: [0.7, 0.4, 0.2], sunColor: hex('#ffe0a0'), light: 1.15, fog: 0.009, ridge: 1.5,
     water: -2.6, eyeHeight: 4.2, wind: [1, 0.3, 0.16, 1] });
   w.land('sand', '#d69a58').pool('water', ['#2ab8a8', '#0f5a6a', '#b8fff0']);
   w.field(['#c8b04a', '#8aa04a', '#e0c878'], { n: 4200, size: [0.5, 1.1], patch: 0.1 });
@@ -230,7 +259,7 @@ function desert() {
 
 function winter() {
   seed = 83;
-  const w = new World({ hill: 2.6, water: -0.7, haze: hex('#9db8d8'), top: hex('#14224e'), sun: [0.5, 0.3, 0.6], sunColor: hex('#ffd8e0'), light: 1.2, fog: 0.012,
+  const w = new World({ cycle: true, hill: 2.6, water: -0.7, haze: hex('#9db8d8'), top: hex('#14224e'), sun: [0.5, 0.3, 0.6], sunColor: hex('#ffd8e0'), light: 1.2, fog: 0.012,
     eyeHeight: 3.6, wind: [1, 0.3, 0.22, 0.8] });
   w.land('snow', '#eef6ff').pool('ice', ['#6aa8c8', '#d8f4ff', '#bff4ff']);
   w.field(['#b8ccd4', '#e8dcc0', '#8ab0c8'], { n: 5200, size: [0.4, 0.8], patch: 0.06 });
@@ -255,7 +284,7 @@ function winter() {
 
 function shore() { // море и берег: морская волна, водопады, чайки, флот парусников
   seed = 97;
-  const w = new World({ hill: 5.5, water: 0.1, haze: hex('#f0c8a8'), top: hex('#4a6ab8'), sun: [-0.7, 0.16, 0.5], sunColor: hex('#ffb070'), light: 1.05, fog: 0.009,
+  const w = new World({ cycle: true, hill: 5.5, water: 0.1, haze: hex('#f0c8a8'), top: hex('#4a6ab8'), sun: [-0.7, 0.16, 0.5], sunColor: hex('#ffb070'), light: 1.05, fog: 0.009,
     eyeHeight: 4 });
   const grass = ['#5a8a3c', '#a89a4a', '#3c7a5a'];
   w.land('meadow', grass, 0.06).pool('water', ['#2ab0a0', '#0c3c64', '#b0f0e0']).field(grass, { n: 9000 }).flowers(['#ff8ac0', '#fff0a0', '#8ac0ff'], 900);
@@ -269,4 +298,69 @@ function shore() { // море и берег: морская волна, вод�
   return w.air('mist', 70, '#ffe8d8', { size: [4, 8], glow: 0.12, rate: [0.03, 0.06], y: [0.3, 1], area: 120, place: 4 });
 }
 
-export const WORLDS = { meadow, sea, city, space, shore, fire, desert, winter };
+// ---- поля одного цвета (по эскизам владельца) ----
+const field = o => new World({ hill: 1.8, cycle: true, haze: hex('#dcdcec'), top: hex('#4a86c8'), sun: [0.6, 0.4, 0.5], sunColor: hex('#ffe0b0'), fog: 0.006, eyeHeight: 2.2, ...o });
+const valley = (w, color = '#ffffff') => w.air('mist', 90, color, { size: [7, 15], glow: 0.13, rate: [0.02, 0.04], y: [0.2, 1], area: 150 })
+  .air('firefly', 260, '#ffe88a', { size: [0.1, 0.2], extra: 1, add: true });
+
+function lavender() {
+  seed = 101; const w = field({ hill: 2.4 });
+  w.bloom({ color: '#7a4ae0', leaf: '#5c6a5c', soil: '#5a4a44', rows: true, n: 1900, farN: 9000, size: [0.8, 1.15], far: F.farSpike(), parts: [[F.lavender('stem'), '#5f7a50'], [F.lavender('spike')]] });
+  w.trees(44, ['#3c5a34', '#4a6a3c']); w.butterflies(['#ffffff', '#ffd02e']); return valley(w);
+}
+function poppies() {
+  seed = 103; const w = field({ hill: 2 });
+  w.bloom({ color: '#f01c14', leaf: '#4a6a24', soil: '#4a5a24', n: 2900, farN: 9000, size: [0.65, 1.05], parts: [[F.poppy()], [F.blade(0.018, 1, 0), '#5a7a2c'], [F.heart(), '#1a1016']] });
+  w.add(F.tuft(), 'grass', 'leaf', rows(2400, 28.8, [0.4, 0.75], 0.5), ['#5a7a2c', '#7a8a3a'], { area: 28.8 });
+  w.trees(52, ['#2c4a24', '#3c5a2c']); w.butterflies(['#3c8aff', '#ffffff']); return valley(w);
+}
+function sunflowers() {
+  seed = 107; const w = field({ hill: 1.6, eyeHeight: 3.1 });
+  w.bloom({ color: '#ffb80c', leaf: '#3c6a24', soil: '#5a4a2c', rows: true, motion: 'sunward', n: 1000, farN: 5200, size: [1.5, 2], bend: 0.12, parts: [[F.sunHead('petals')], [F.sunHead('disc'), '#4a2410'], [F.bigLeaves(), '#4a8a2c']] });
+  w.trees(30, ['#3c5a2c', '#4a6a34']); w.butterflies(['#ff6a1c', '#ffffff'], 380, { high: 5 });
+  w.flock('flock', { groups: 3, n: 200, radius: 7, high: 14, wings: F.birdWings(), colors: '#22242c' }); return valley(w);
+}
+function tulips() {
+  seed = 109; const w = field({ hill: 0.9, river: true, water: -0.35 });
+  w.bloom({ color: '#ff3c8a', leaf: '#3c8a4a', soil: '#4a3a30', rows: true, n: 3600, farN: 9000, size: [0.6, 0.8], bend: 0.2, parts: [[F.tulip()], [F.blade(0.05, 1, 0.1), '#4aa05a']] });
+  w.pool('water', ['#2a9a9c', '#0b3d60', '#9fe0e4']); const far = { area: 160 }, mills = rows(8, 160, [1.5, 2], 1).map(m => { m[4] = 0; return m; });
+  w.add(F.millTower(), 'still', 'stone', mills, '#b0603c', far).add(F.millArms(), 'mill', 'cloth', mills.map(m => item(m[0], 2.8 * m[3], m[2] + 0.95 * m[3], m[3] * 1.2)), '#f4ecd8', far);
+  w.butterflies(['#ffe02e', '#6ac8ff']); return valley(w);
+}
+function butterflies() { // белое поле и шесть огромных стай, каждая своего цвета
+  seed = 113; const w = field({ hill: 2.2 });
+  w.bloom({ color: '#ffffff', leaf: '#4a8a34', soil: '#4a6a2c', n: 3000, farN: 8000, size: [0.5, 0.75], parts: [[F.petals(8, 0.13)], [F.heart(), '#ffc81c'], [F.blade(0.018, 1, 0), '#4a8a34']] });
+  w.add(F.tuft(), 'grass', 'leaf', rows(1800, 28.8, [0.35, 0.6], 0.5), ['#4a9a34', '#6aa83c'], { area: 28.8 });
+  w.trees(30, ['#3c7a34', '#5a8a3c']); w.butterflies(['#1c6aff', '#ff7a0c', '#ffd80c', '#ff2c7a', '#8a3cff', '#12c8a0'], 520, { radius: 7 }); return valley(w);
+}
+function sakura() { // метель из лепестков
+  seed = 127; const w = field({ hill: 2.4, haze: hex('#f4dce8'), eyeHeight: 2.8, water: -1.3 });
+  w.land('meadow', ['#7a9a5c', '#e8b0c4', '#f4c8d8'], 0.06).pool('water', ['#4aa8b0', '#1c4a6a', '#f0d8ec']); w.field(['#7aa85c', '#8ab068', '#a8bc7c'], { n: 6000, size: [0.3, 0.55] });
+  const trees = w.trees(84, ['#ff9ac4', '#ffb8d4', '#ffd4e4'], [4.5, 8], 150), o = { area: 150 };
+  w.add(F.petals(1, 0.13), 'leafFall', 'leaf', trees.flatMap(t => Array.from({ length: 34 }, () => item(t[0] + r(-3, 3), t[3] * r(0.7, 1), t[2] + r(-3, 3), r(0.8, 1.3), 0, r(0.06, 0.13), t[3] * 0.85))), ['#ffb0cc', '#ffd0e0', '#ff90b8'], o);
+  w.add(F.petals(1, 0.14), 'vortex', 'leaf', [[40, 30], [110, 90]].flatMap(e => Array.from({ length: 480 }, () => item(e[0], 0, e[1], r(0.8, 1.4), 0, r(0.06, 0.14), 11))), ['#ffb0cc', '#ffe0ec'], o);
+  const hang = trees.map(t => item(t[0] + 1.2, t[3] * 0.72, t[2], 1.1)); w.add(F.lantern(), 'lamp', 'stone', hang, '#4a2020', o).add(F.bulb(), 'lamp', 'flicker', hang, ['#ff8a4a', '#ffc46a'], o);
+  w.butterflies(['#ffffff', '#b06aff']); return valley(w, '#ffe8f2');
+}
+function ocean() { // киты, дельфины, чайки, парусники
+  seed = 131; const w = field({ hill: 9, water: 3.6, fog: 0.007, eyeHeight: 4.2 }), o = { area: 170, place: 4 };
+  w.land('meadow', ['#5a8a3c', '#8a9a4a', '#4a7a4a'], 0.06).pool('water', ['#1ca0a8', '#083a68', '#a0e8e8']);
+  w.add(F.whale(), 'leap', 'plain', scatter(16, 170, (x, z) => item(x, 0, z, r(3, 5), 0, 1.4, 0.5)), ['#2c4460', '#3a5474'], o);
+  for (let g = 0; g < 4; g++) w.add(F.whale(), 'leap', 'metal', Array.from({ length: 26 }, () => item(g * 42 + r(0, 16), 0, g * 45 + r(0, 12), r(0.7, 1), 0, 5, 1.7)), '#6a88a8', o);
+  const boats = scatter(26, 170, (x, z) => item(x, 0.25, z, r(1, 2), r(-0.3, 0.3))); w.add(F.hull(), 'hull', 'stone', boats, '#7a4a2c', o).add(F.sail(), 'sail', 'cloth', boats, ['#ffffff', '#ffe0c0', '#e86a4a'], o);
+  w.flock('flock', { groups: 6, n: 150, radius: 7, high: 10, wings: F.birdWings(), colors: '#ffffff', size: [0.8, 1.1], place: 1 }); return w;
+}
+function festival() { // днём сотни воздушных шаров, ночью салют и небесные фонарики
+  seed = 137; const w = field({ hill: 2.6 });
+  w.bloom({ color: '#e8b83c', leaf: '#b8983c', soil: '#8a7038', n: 100, farN: 100, parts: [[F.tuft()]] }); w.field(['#d8a838', '#e8c050', '#c89830'], { n: 9000, size: [0.6, 1] });
+  const fly = scatter(90, 190, (x, z) => item(x, r(7, 42), z, r(1.8, 3.6))), o = { area: 190, place: 0 };
+  w.add(F.balloon(), 'cloud', 'cloth', fly, ['#ff4a3c', '#ffc02e', '#3c8aff'], o).add(F.balloon('basket'), 'cloud', 'stone', fly, '#8a5a34', o);
+  w.add(F.tube([], [0, -1.35, 0], [0, -0.95, 0], 0.1, 0.02, 5), 'cloud', 'flame', fly, ['#ff6a1c', '#ffe08a'], o);
+  const sparks = []; for (let g = 1; g <= 9; g++) for (let i = 0; i < 90; i++) { const a = r(0, TAU), b = Math.acos(r(-1, 1)), d = r(0.85, 1); sparks.push(item(Math.sin(b) * Math.cos(a) * d, Math.cos(b) * d, Math.sin(b) * Math.sin(a) * d, r(0.9, 1.7), 0, r(8, 10), g)); }
+  w.add(F.sprite(), 'firework', 'soft', sparks, ['#ff5a3c', '#5ac8ff', '#ffe06a'], { place: 0, add: true, glow: 2 });
+  w.add(F.tube([], [0, -0.2, 0], [0, 0.25, 0], 0.13, 0.19, 6), 'rise', 'flicker', scatter(180, 130, (x, z) => item(x, r(0, 10), z, r(1.2, 2), 0, r(0.012, 0.03), 26)), ['#ff9a3c', '#ffc86a'], { area: 130 });
+  w.trees(26, ['#4a7a34', '#6a8a3c']); w.butterflies(['#ffffff']); return valley(w);
+}
+
+export const WORLDS = { lavender, poppies, sunflowers, tulips, butterflies, sakura, festival, ocean,
+  meadow, shore, desert, winter, sea, city, space, fire };
