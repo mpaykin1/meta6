@@ -12,3 +12,4 @@
 - [QUEST_RULES_RU.md](QUEST_RULES_RU.md) — понятные квесты
 - [DVIZHOK_LOR_ASSETY.md](DVIZHOK_LOR_ASSETY.md) — движок «Лор ⇄ Ассеты»
 - [ZHIVOY_DIALOG.md](ZHIVOY_DIALOG.md) — **ЖИВОЙ ДИАЛОГ:** сравнение мёртвых и живых реплик, 12 правил, проверка `checkDialog()`
+- [PREZENTACIYA_KRUGI.md](PREZENTACIYA_KRUGI.md) — **ПРЕЗЕНТАЦИЯ ПО КРУГАМ:** разговор с паузой → экшен, новые подробности на каждом круге, легенда, каталог сцен
