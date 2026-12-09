@@ -9,6 +9,7 @@
 | [primer-tri-igry.mjs](primer-tri-igry.mjs) | три разные игры на одном движке: подводный город, сказочный лес, космическая станция | то же |
 | [bot.mjs](bot.mjs), [mir.mjs](mir.mjs) | бот, который сам проходит круги; поиск пути | [БОТ СЮЖЕТА](../06-rabota-ii-s-kodom/BOT_SYUZHETA.md) |
 | [zhivye-massy/](zhivye-massy/) | поля травы, стаи, стада, потоки: 45 движений, 30 миров, сутки с восходом, закатом и луной | [ЖИВЫЕ МАССЫ](../01-stil-i-grafika/ZHIVYE_MASSY.md) |
+| [udacha-i-teplyy-zvuk/](udacha-i-teplyy-zvuk/) | живые слои Mayhem City: удача и Кураж по сложностям, перемотка, тёплый звук, оптимизация далёкой логики + 4 бота (удача, проходимость лёгкой, длинные кадры, утечка звука) | [ЛЁГКАЯ СЛОЖНОСТЬ](../02-igrovye-mekhaniki/LEGKAYA_SLOZHNOST_UDACHA.md), [ТЁПЛЫЙ ЗВУК](../03-muzyka-i-zvuk/TEPLYY_ZVUK.md), [ОПТИМИЗАЦИЯ](../05-proizvoditelnost-i-razvitie/OPTIMIZACIYA_KAZHDYY_VITOK.md) |
 | [index.html](index.html) | всё вместе, играется на телефоне | |
 
 **Поиграть:** https://mpaykin1.github.io/meta6/rules/primery-koda/
