@@ -15,6 +15,7 @@
 | [ii-personazhey/](ii-personazhey/) | мозги персонажей без нейросетей: спутник, враг, прохожий и свидетель, помощник, погоня, пуля в миллиметре, контроль качества, «далёкое думает реже» + тест в мире на клетках | [ИИ ПЕРСОНАЖЕЙ](../02-igrovye-mekhaniki/II_PERSONAZHEY.md) |
 | [dvizhok-sverhu/](dvizhok-sverhu/) | движок вида сверху: fizika, oruzhie, fx, kamera, mir-kuski, polet, znachki, ui + test-dvizhok | [ДВИЖОК ВИД СВЕРХУ](../02-igrovye-mekhaniki/DVIZHOK_VID_SVERHU.md) |
 | [mir-i-zhiteli/](mir-i-zhiteli/) | мир по seed, транспорт по полосам и пешеходы, розыск, HUD, погода, места с услугами + test-mir | [МИР И ЖИТЕЛИ](../02-igrovye-mekhaniki/MIR_I_ZHITELI.md) |
+| [zhivoy-dialog/](zhivoy-dialog/) | проверка диалога: пафос, правда жизни, ритм, реакция собеседника + test-dialog | [ЖИВОЙ ДИАЛОГ](../04-syuzhet-i-scenarii/ZHIVOY_DIALOG.md) |
 | [udacha/](udacha/) | удача и Кураж отдельным модулем: правила по 5 сложностям, пуля в миллиметре, твёрдая рука, перемотка, тексты меню + тест | [ЛЁГКАЯ СЛОЖНОСТЬ](../02-igrovye-mekhaniki/LEGKAYA_SLOZHNOST_UDACHA.md) |
 | [teplyy-zvuk/](teplyy-zvuk/) | тёплый звук отдельным модулем: тракт, мягкие тона и шумы, ноты без утечек, сигналы, радио с развитием + тест на поддельном AudioContext | [ТЁПЛЫЙ ЗВУК](../03-muzyka-i-zvuk/TEPLYY_ZVUK.md) |
 | [playgama-dva-yazyka/](playgama-dva-yazyka/) | загрузчик Playgama, сборка англ. версии и архива, бот обеих языковых версий | [ДВА ЯЗЫКА И СБОРКА](../07-publikaciya-playgama/DVA_YAZYKA_I_SBORKA_PLAYGAMA.md) |

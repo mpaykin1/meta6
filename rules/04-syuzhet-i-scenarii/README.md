@@ -11,3 +11,4 @@
 - [PODPISI_VOSPOMINANIYA.md](PODPISI_VOSPOMINANIYA.md) — короткие подписи-осколки памяти, из которых игрок сам собирает сюжет
 - [QUEST_RULES_RU.md](QUEST_RULES_RU.md) — понятные квесты
 - [DVIZHOK_LOR_ASSETY.md](DVIZHOK_LOR_ASSETY.md) — движок «Лор ⇄ Ассеты»
+- [ZHIVOY_DIALOG.md](ZHIVOY_DIALOG.md) — **ЖИВОЙ ДИАЛОГ:** сравнение мёртвых и живых реплик, 12 правил, проверка `checkDialog()`
