@@ -194,6 +194,7 @@ _удержание игроков, реклама, сохранения_
 - [RETENTION.md](rules/07-publikaciya-playgama/RETENTION.md) — удержание игроков на Playgama: R1–R11
 - [PLAYGAMA_RETENTION.md](rules/07-publikaciya-playgama/PLAYGAMA_RETENTION.md) — RETENTION — полный разбор R1–R11
 - [PLAYGAMA_S_PERVOGO_DNYA.md](rules/07-publikaciya-playgama/PLAYGAMA_S_PERVOGO_DNYA.md) — **PLAYGAMA С ПЕРВОГО ДНЯ (01.12.2026):** требования Playgama с первой сборки; предупреждать владельца у лимита 300 МБ / 2 ГБ; про звук не напоминать
+- [DVA_YAZYKA_I_SBORKA_PLAYGAMA.md](rules/07-publikaciya-playgama/DVA_YAZYKA_I_SBORKA_PLAYGAMA.md) — **ДВА ЯЗЫКА И СБОРКА ДЛЯ PLAYGAMA (09.12.2026):** один исходник → рус. и англ. без рекламы + архив Playgama; перевод заменой точных подстрок (длинные первыми), новые надписи парой `tx(ru, en)`; Bridge первым и всегда свежий (v2/stable), язык из `platform.language`, сохранения через одну обёртку `Store`, `game_ready` после заставки; бот проверяет обе версии
 
 ## 08. Правила отдельных игр — [rules/08-pravila-otdelnyh-igr/](rules/08-pravila-otdelnyh-igr/)
 

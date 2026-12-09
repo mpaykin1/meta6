@@ -41,10 +41,16 @@
 23. Пройденные главы можно переиграть из меню («Главы»). Каждый повтор начинается **непредсказуемо**: другой способ (кто зовёт), место, ситуация, погода и помеха — по сиду, без повторов подряд.
 24. Загрузочный экран — уже часть истории: персонаж говорит одну фразу в характере («Пока я считаю деньги, потренируйся крутить руль… Скоро начнём твоё испытание, сопляк»), и есть крошечная игрушка (крутить руль), чтобы ожидание не было пустым.
 
+## Ж. Согласование с «ЧИСТЫМ ЭКРАНОМ»
+25. В сюжетных играх владелец сам попросил комикс-облачка (реплики, предупреждения вроде «оставь машину за углом») и фразу персонажа на загрузочном экране. Это **часть истории, а не служебный текст**, поэтому [CHISTYY_EKRAN.md](../01-stil-i-grafika/CHISTYY_EKRAN.md) их не запрещает. Счётчики, подсказки управления и служебные надписи по-прежнему только в меню ☰. Облачко живёт 4–5 с и не повторяется чаще, чем раз в 8–10 с.
+
 ## Проверка
 - Бот проходит каждую главу и считает сцены: на каждом повороте ≥ 1 диалог, на каждом задании свой текст провала.
 - Бот убивает спутника на каждом этапе (чужим и своим огнём): сцена → мелодия → экран провала с выбором, 0 ошибок.
 - Бот трижды запускает повтор одной главы: три разных начала.
+
+## Полный рабочий код из Mayhem City
+Шесть слоёв лежат в [primery-koda/mayhem-syuzhet/](../primery-koda/mayhem-syuzhet/): спутник и его смерть, экран провала (layer1); реализм и диалог на каждом повороте (layer2); смерть в задании и вне его (layer3); приказ-звонок (layer4); живой город (layer5); главы и непредсказуемое начало (layer6). Ниже собраны их ядра без привязки к жанру.
 
 ## Готовый код (основа диалогов-пузырей с паузой мира)
 
@@ -61,4 +67,46 @@ function nextLine() {
 talkLayer.addEventListener('pointerup', () => { if (TALK.on && performance.now() - TALK.t0 > 260) nextLine(); });
 skipBtn.addEventListener('pointerup', e => { e.stopPropagation(); TALK.q = []; nextLine(); });
 // в главном цикле: if (TALK.on) return;  // мир стоит, пока говорят
+```
+
+```js
+// провал — голосом персонажа, свой текст на каждое задание + ползунок сложности + выбор
+const FAILS = [ // по одному на задание; в конце — шутка-подсказка про сложность
+  b => b ? 'Тебя повязали, как школьника.' : 'Ты угробил любовницу босса, кретин.',
+  b => b ? 'Копы взяли тебя с ящиком. Ящик тоже взяли.' : 'Ящик цел. Тебя — нет. Плохой обмен.',
+];
+const JOKES = ['сторожить пустую парковку', 'кормить голубей у мэрии', 'носить кофе секретарше'];
+function failText(q, busted) { return FAILS[q](busted) + ` Понизь сложность, пока тебе не поручили ${JOKES[q % JOKES.length]}.`; }
+// смерть героя: в задании → экран провала, вне задания → тихо проснуться в другом месте
+function onHeroDeath(busted) {
+  if (mission && mission.engaged) return showFail(failText(questIndex, busted));
+  hero.moveTo(nearCurb(900, 2000, deathPlace)); toast('Задание ждёт тебя: ' + quest.title());
+}
+// смерть спутника — сцена: тишина, печальная мелодия, прощальный диалог, только потом экран провала
+function companionDown(ff) {
+  calmEnemies(); music.play('elegy');
+  talk(LINES.death(ff), () => { companion.dead = true; showFail(failText(questIndex)); });
+}
+```
+
+```js
+// повтор главы: тот же смысл, но начало всегда новое и непохожее на 5 последних
+const EV = { how: ['boss', 'radio', 'note', 'friend', 'anon', 'paper'], where: ['car', 'street', 'bar', 'pier', 'cemetery', 'hospital'],
+             sit: ['quiet', 'chase', 'gunfight', 'wake', 'tail'], wx: ['', 'night', 'rain', 'fog'], snag: ['none', 'ammo', 'wreck', 'cops'] };
+function pickEntry(q, banned = () => false) {
+  const prev = (save.entries[q] = save.entries[q] || []), bag = k => EV[k][Math.floor(Math.random() * EV[k].length)];
+  let best = null, bs = 1e9;
+  for (let i = 0; i < 30; i++) {
+    const e = { how: bag('how'), where: bag('where'), sit: bag('sit'), wx: bag('wx'), snag: bag('snag') }; if (banned(q, e)) continue;
+    const sim = prev.reduce((a, o, j) => a + Object.keys(EV).filter(k => o[k] === e[k]).length * (j + 1), 0) + Math.random(); // недавние весят больше
+    if (sim < bs) { bs = sim; best = e; }
+  }
+  prev.push(best); if (prev.length > 5) prev.shift(); return best; // дальше: поставить героя, погоду, помеху и сказать 1–2 реплики начала
+}
+// свидетель: увидел преступление → бежит к ближайшей будке по полю путей → звонит → полиция знает машину
+function crimeSeen(victim) {
+  const w = nearestCivilianWithLineOfSight(victim, 260); if (!w) return;
+  const booth = nearestBooth(w, 140, 1000); if (!booth) return;
+  w.path = flowField(booth); w.brain = dt => { if (follow(w, w.path, 118, dt)) { police.knownCar = hero.car; radio.news('Свидетель описал машину.'); } };
+}
 ```
