@@ -1,6 +1,6 @@
 # СВОД: ИГРА НА ЛЮБУЮ ТЕМУ С БЕСКОНЕЧНЫМ СЮЖЕТОМ И ДИАЛОГАМИ, РАСКРЫВАЮЩИМИ ЛОР (09.12.2026)
 
-Это одна страница, по которой GPT собирает новую игру **на любую тему** (город, сказка, космос, море, замок, школа, ферма, детектив): каждая система Mayhem City здесь записана универсально и ссылается на своё правило и код. Перечень систем взят из источника скриптом: [docs/INVENTORY_mayhem-city.md](../../docs/INVENTORY_mayhem-city.md) (11 слоёв, 53 раздела кода, 26 таблиц содержания). **Было 70 систем (64 сюжетно-игровых + 6 движка), описано 70, без правила 0, у каждой есть код.** Как писать такие правила: [UNIVERSALNYE_PRAVILA.md](../06-rabota-ii-s-kodom/UNIVERSALNYE_PRAVILA.md).
+Это одна страница, по которой GPT собирает новую игру **на любую тему** (город, сказка, космос, море, замок, школа, ферма, детектив): каждая система Mayhem City здесь записана универсально и ссылается на своё правило и код. Перечень систем взят из источника скриптом: [docs/INVENTORY_mayhem-city.md](../../docs/INVENTORY_mayhem-city.md) (11 слоёв, 53 раздела кода, 26 таблиц содержания). **Было 76 систем (64 сюжетно-игровых + 6 движка + 6 мира и жителей), описано 76, без правила 0, у каждой есть код.** Как писать такие правила: [UNIVERSALNYE_PRAVILA.md](../06-rabota-ii-s-kodom/UNIVERSALNYE_PRAVILA.md).
 
 ## Порядок сборки новой игры (шаги для GPT, по одному за запуск)
 1. **Тема и тайна:** кто приказывает и что скрывает, кто близкий человек, свидетель, помощник; одна общая тайна и жуткое прошлое героя из 6 кусков ([SYUZHET_IZ_OTNOSHENIY.md](SYUZHET_IZ_OTNOSHENIY.md), [LOR.md](LOR.md)).
@@ -17,7 +17,7 @@
 **Задание собрать игру по своду и найти пробелы:** GPT — [SOBRAT_IGRU_PO_SVODU_GPT.md](https://github.com/mpaykin1/meta6-lab/blob/main/automation/prompts/SOBRAT_IGRU_PO_SVODU_GPT.md), Codex — [SOBRAT_IGRU_PO_SVODU_CODEX.md](https://github.com/mpaykin1/meta6-lab/blob/main/automation/prompts/SOBRAT_IGRU_PO_SVODU_CODEX.md).
 
 ## Все системы игры → универсальная формулировка → правило → код
-Обозначения кода: **K** = [krugi-i-lor/](../primery-koda/krugi-i-lor/), **M** = [mayhem-syuzhet/](../primery-koda/mayhem-syuzhet/), **U** = [udacha-i-teplyy-zvuk/](../primery-koda/udacha-i-teplyy-zvuk/), **P** = [playgama-dva-yazyka/](../primery-koda/playgama-dva-yazyka/), **S** = [syuzhet.mjs](../primery-koda/syuzhet.mjs), **B** = [knopki.mjs](../primery-koda/knopki.mjs), **D** = [dvizhok-sverhu/](../primery-koda/dvizhok-sverhu/), **Y** = [udacha/udacha.mjs](../primery-koda/udacha/udacha.mjs), **Z** = [teplyy-zvuk/zvuk.mjs](../primery-koda/teplyy-zvuk/zvuk.mjs), **I** = [ii-personazhey/mozgi.mjs](../primery-koda/ii-personazhey/mozgi.mjs).
+Обозначения кода: **K** = [krugi-i-lor/](../primery-koda/krugi-i-lor/), **M** = [mayhem-syuzhet/](../primery-koda/mayhem-syuzhet/), **U** = [udacha-i-teplyy-zvuk/](../primery-koda/udacha-i-teplyy-zvuk/), **P** = [playgama-dva-yazyka/](../primery-koda/playgama-dva-yazyka/), **S** = [syuzhet.mjs](../primery-koda/syuzhet.mjs), **B** = [knopki.mjs](../primery-koda/knopki.mjs), **D** = [dvizhok-sverhu/](../primery-koda/dvizhok-sverhu/), **Y** = [udacha/udacha.mjs](../primery-koda/udacha/udacha.mjs), **Z** = [teplyy-zvuk/zvuk.mjs](../primery-koda/teplyy-zvuk/zvuk.mjs), **I** = [ii-personazhey/mozgi.mjs](../primery-koda/ii-personazhey/mozgi.mjs), **W** = [mir-i-zhiteli/](../primery-koda/mir-i-zhiteli/).
 
 ### Сюжет и круги
 | № | В Mayhem City | Универсально | Правило | Код |
@@ -58,12 +58,12 @@
 | 26 | метка: сердце → шляпа | метка меняет смысл вместе с историей | п.8 | M layer1 |
 | 27 | старт ≥ 1 минуты пути | первая цель не рядом | п.9 | M layer2 |
 | 28 | свидетель бежит к будке | преступление видно → свидетель зовёт стражу | п.7, II_PERSONAZHEY | `mozgi.mjs crimeSeen`, M layer5 |
-| 29 | бар, ресторан, ювелир, аптека; бан после злодейства | места с услугами помнят героя | п.19 | M layer5 |
+| 29 | бар, ресторан, ювелир, аптека; бан после злодейства | места с услугами помнят героя | п.19, MIR_I_ZHITELI §6 | W mesta.mjs, M layer5 |
 | 30 | радио: новости о поступках + совет | мир пересказывает поступки | п.19 | M layer5, U layer7 |
 | 31 | встречи без героя (3 линии) | персонажи живут своими линиями | п.18 | M layer5 |
 | 32 | плакаты после провала | мир отвечает на провал | п.13 | M layer5 |
 | 33 | похороны в круге без спутника | круг последствий | п.13 | M layer5 |
-| 34 | дождь перед предательством, туман где потеряли | погода играет сюжет | п.20 | M layer5 |
+| 34 | дождь перед предательством, туман где потеряли | погода играет сюжет | п.20, MIR_I_ZHITELI §5 | W pogoda.mjs, M layer5 |
 | 35 | заставка: фраза босса + руль | загрузка — уже история и маленькая игрушка | п.24–25 | M (splash в игре) |
 
 ### Провал, сложность, удача
@@ -81,7 +81,7 @@
 | 54 | плавающий джойстик + 3 кнопки, одна кнопка — один смысл | ≤ 3 кнопок-иконок, умная кнопка | UMNYE_KNOPKI, UPRAVLENIE_TELEFON | B |
 | 55 | автоприцел, тянуть — целиться | автоприцел + ручной режим | UMNYE_KNOPKI | B |
 | 56 | цепочка трюков (каждый новый трюк умножает приз) | разные приёмы подряд = больше награда | этот свод ↓ | ниже |
-| 57 | розыск (звёзды) | тревога мира растёт от поступков и гаснет, если спрятаться | этот свод ↓ | ниже |
+| 57 | розыск (звёзды) | тревога мира растёт от поступков и гаснет, если спрятаться | MIR_I_ZHITELI §3 | W rozysk.mjs |
 | 58 | транспорт ИИ, пешеходы, враги, полиция | мозги на правилах с таймерами, далёкое думает реже | II_PERSONAZHEY, ZHIVYE_MASSY, OPTIMIZACIYA | `mozgi.mjs`, U layer8b |
 | 59 | камера следует плавно | камера сопровождает героя, смотрит вперёд, тряска | DVIZHOK_VID_SVERHU §4 | D kamera.mjs |
 | 60 | 7 видов оружия, 6 машин, 3 улучшения гаража | таблицы оружия и транспорта; открываются постепенно, польза понятна | DVIZHOK_VID_SVERHU §1–2, POSTEPENNO, PONYATNAYA_POLZA | D fizika.mjs, oruzhie.mjs |
@@ -96,6 +96,16 @@
 | 68 | земля кусками, дома псевдо-3D | кэш кусков LRU + подгрузка, объём от центра экрана | §5 | D mir-kuski.mjs |
 | 69 | значки целей, стрелка за краем, миникарта | метки-фигуры, стрелка на краю | §7, BEZ_PRIMITIVOV | D znachki.mjs |
 | 70 | меню ☰, дневник, экран провала, облачко, заставка с рулём | интерфейс из готовых строителей | §8, CHISTYY_EKRAN | D ui.mjs |
+
+### Мир и жители
+| № | В Mayhem City | Универсально | Правило | Код |
+|---|---|---|---|---|
+| 71 | кварталы, дороги, тротуары, дома, вода по краям | мир по seed: сеть дорог, кварталы разных типов, природный берег | MIR_I_ZHITELI §1 | W generator-mira.mjs |
+| 72 | машины по полосам, пешеходы по тротуарам | потоки: своя полоса, повороты, тормоз, рождение за экраном | §2 | W potok.mjs |
+| 73 | вызов полиции по звёздам | подкрепление по уровню тревоги, выход из машины | §3 | W rozysk.mjs |
+| 74 | здоровье, деньги, звёзды, миникарта | раскладка HUD под любой экран и вырез | §4, CHISTYY_EKRAN | W hud.mjs |
+| 75 | дождь, туман, ночь, фары | погода дёшево и плавно, по сюжету | §5 | W pogoda.mjs |
+| 76 | бар лечит, хозяин помнит злодейство | места с услугами, бан, откуп, новости | §6 | W mesta.mjs |
 
 ### Звук, скорость, выпуск
 | № | В Mayhem City | Универсально | Правило | Код |
