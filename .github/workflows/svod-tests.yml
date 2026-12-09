@@ -1,8 +1,8 @@
 # Тесты кода свода «игра на любую тему» (rules/04-syuzhet-i-scenarii/SVOD_SYUZHETNOY_IGRY.md): все шесть должны дать PASS.
 name: svod-tests
 on:
-  push: { branches: [main], paths: ['rules/primery-koda/**', '.github/workflows/svod-tests.yml'] }
-  pull_request: { paths: ['rules/primery-koda/**', '.github/workflows/svod-tests.yml'] }
+  push: { branches: [main], paths: ['rules/**', '.github/workflows/svod-tests.yml'] }
+  pull_request: { paths: ['rules/**', '.github/workflows/svod-tests.yml'] }
   workflow_dispatch:
 jobs:
   tests:
@@ -14,6 +14,12 @@ jobs:
       - name: Код свода
         working-directory: rules/primery-koda
         run: |
-          for t in test.mjs krugi-i-lor/test-krugi.mjs ii-personazhey/test-mozgi.mjs dvizhok-sverhu/test-dvizhok.mjs udacha/test-udacha.mjs teplyy-zvuk/test-zvuk.mjs mir-i-zhiteli/test-mir.mjs zhivoy-dialog/test-dialog.mjs; do
+          for t in test.mjs krugi-i-lor/test-krugi.mjs ii-personazhey/test-mozgi.mjs dvizhok-sverhu/test-dvizhok.mjs udacha/test-udacha.mjs teplyy-zvuk/test-zvuk.mjs mir-i-zhiteli/test-mir.mjs zhivoy-dialog/test-dialog.mjs pogonya-i-sezony/test-pogonya.mjs perenos/test-sverka.mjs; do
             echo "== $t"; node "$t"
           done
+      - name: Сверка переноса и ловушки (ПЕРЕНОС В ПРАВИЛА, К5)
+        working-directory: rules/primery-koda
+        run: |
+          node perenos/sverka.mjs perenos/karta-pogonya.json
+          node pogonya-i-sezony/mutate-pogonya.mjs
+          node perenos/mutate-perenos.mjs
