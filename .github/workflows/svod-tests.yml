@@ -1,0 +1,19 @@
+# Тесты кода свода «игра на любую тему» (rules/04-syuzhet-i-scenarii/SVOD_SYUZHETNOY_IGRY.md): все шесть должны дать PASS.
+name: svod-tests
+on:
+  push: { branches: [main], paths: ['rules/primery-koda/**', '.github/workflows/svod-tests.yml'] }
+  pull_request: { paths: ['rules/primery-koda/**', '.github/workflows/svod-tests.yml'] }
+  workflow_dispatch:
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Код свода
+        working-directory: rules/primery-koda
+        run: |
+          for t in test.mjs krugi-i-lor/test-krugi.mjs ii-personazhey/test-mozgi.mjs dvizhok-sverhu/test-dvizhok.mjs udacha/test-udacha.mjs teplyy-zvuk/test-zvuk.mjs; do
+            echo "== $t"; node "$t"
+          done

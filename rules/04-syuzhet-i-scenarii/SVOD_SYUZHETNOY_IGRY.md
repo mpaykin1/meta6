@@ -1,6 +1,6 @@
 # СВОД: ИГРА НА ЛЮБУЮ ТЕМУ С БЕСКОНЕЧНЫМ СЮЖЕТОМ И ДИАЛОГАМИ, РАСКРЫВАЮЩИМИ ЛОР (09.12.2026)
 
-Это одна страница, по которой GPT собирает новую игру **на любую тему** (город, сказка, космос, море, замок, школа, ферма, детектив): каждая система Mayhem City здесь записана универсально и ссылается на своё правило и код. Перечень систем взят из источника скриптом: [docs/INVENTORY_mayhem-city.md](../../docs/INVENTORY_mayhem-city.md) (11 слоёв, 53 раздела кода, 26 таблиц содержания). **Было 64 системы, описано 64, без правила 0.** Как писать такие правила: [UNIVERSALNYE_PRAVILA.md](../06-rabota-ii-s-kodom/UNIVERSALNYE_PRAVILA.md).
+Это одна страница, по которой GPT собирает новую игру **на любую тему** (город, сказка, космос, море, замок, школа, ферма, детектив): каждая система Mayhem City здесь записана универсально и ссылается на своё правило и код. Перечень систем взят из источника скриптом: [docs/INVENTORY_mayhem-city.md](../../docs/INVENTORY_mayhem-city.md) (11 слоёв, 53 раздела кода, 26 таблиц содержания). **Было 70 систем (64 сюжетно-игровых + 6 движка), описано 70, без правила 0, у каждой есть код.** Как писать такие правила: [UNIVERSALNYE_PRAVILA.md](../06-rabota-ii-s-kodom/UNIVERSALNYE_PRAVILA.md).
 
 ## Порядок сборки новой игры (шаги для GPT, по одному за запуск)
 1. **Тема и тайна:** кто приказывает и что скрывает, кто близкий человек, свидетель, помощник; одна общая тайна и жуткое прошлое героя из 6 кусков ([SYUZHET_IZ_OTNOSHENIY.md](SYUZHET_IZ_OTNOSHENIY.md), [LOR.md](LOR.md)).
@@ -12,9 +12,12 @@
 7. **Звук и скорость:** [TEPLYY_ZVUK.md](../03-muzyka-i-zvuk/TEPLYY_ZVUK.md), [OPTIMIZACIYA_KAZHDYY_VITOK.md](../05-proizvoditelnost-i-razvitie/OPTIMIZACIYA_KAZHDYY_VITOK.md).
 8. **Два языка и Playgama:** [DVA_YAZYKA_I_SBORKA_PLAYGAMA.md](../07-publikaciya-playgama/DVA_YAZYKA_I_SBORKA_PLAYGAMA.md).
 9. **Боты:** круги (12), лор, удача (самая лёгкая проходится), длинные кадры, утечки звука, обе языковые версии.
+10. **Тесты кода свода (все должны дать PASS):** `node rules/primery-koda/test.mjs`, `krugi-i-lor/test-krugi.mjs`, `ii-personazhey/test-mozgi.mjs`, `dvizhok-sverhu/test-dvizhok.mjs`, `udacha/test-udacha.mjs`, `teplyy-zvuk/test-zvuk.mjs`.
+
+**Задание собрать игру по своду и найти пробелы:** GPT — [SOBRAT_IGRU_PO_SVODU_GPT.md](https://github.com/mpaykin1/meta6-lab/blob/main/automation/prompts/SOBRAT_IGRU_PO_SVODU_GPT.md), Codex — [SOBRAT_IGRU_PO_SVODU_CODEX.md](https://github.com/mpaykin1/meta6-lab/blob/main/automation/prompts/SOBRAT_IGRU_PO_SVODU_CODEX.md).
 
 ## Все системы игры → универсальная формулировка → правило → код
-Обозначения кода: **K** = [krugi-i-lor/](../primery-koda/krugi-i-lor/), **M** = [mayhem-syuzhet/](../primery-koda/mayhem-syuzhet/), **U** = [udacha-i-teplyy-zvuk/](../primery-koda/udacha-i-teplyy-zvuk/), **P** = [playgama-dva-yazyka/](../primery-koda/playgama-dva-yazyka/), **S** = [syuzhet.mjs](../primery-koda/syuzhet.mjs), **B** = [knopki.mjs](../primery-koda/knopki.mjs).
+Обозначения кода: **K** = [krugi-i-lor/](../primery-koda/krugi-i-lor/), **M** = [mayhem-syuzhet/](../primery-koda/mayhem-syuzhet/), **U** = [udacha-i-teplyy-zvuk/](../primery-koda/udacha-i-teplyy-zvuk/), **P** = [playgama-dva-yazyka/](../primery-koda/playgama-dva-yazyka/), **S** = [syuzhet.mjs](../primery-koda/syuzhet.mjs), **B** = [knopki.mjs](../primery-koda/knopki.mjs), **D** = [dvizhok-sverhu/](../primery-koda/dvizhok-sverhu/), **Y** = [udacha/udacha.mjs](../primery-koda/udacha/udacha.mjs), **Z** = [teplyy-zvuk/zvuk.mjs](../primery-koda/teplyy-zvuk/zvuk.mjs), **I** = [ii-personazhey/mozgi.mjs](../primery-koda/ii-personazhey/mozgi.mjs).
 
 ### Сюжет и круги
 | № | В Mayhem City | Универсально | Правило | Код |
@@ -70,7 +73,7 @@
 | 37 | ползунок сложности (5 уровней, 9 параметров) | сложность видна и меняется на экране провала | п.15, LEGKAYA | M layer1 |
 | 38 | смерть в задании / вне задания | провал только внутри начатого задания | п.16 | M layer3 |
 | 39 | «герой в задании» (12 условий, липкое) | честно определять, что игрок действительно выполняет задание | п.16 | M layer3 (ENG) |
-| 40–53 | 14 видов удачи, Кураж, перемотка, выбор после провала | экшен тот же, опасность промахивается | LEGKAYA_SLOZHNOST_UDACHA | U layer8 |
+| 40–53 | 14 видов удачи, Кураж, перемотка, выбор после провала | экшен тот же, опасность промахивается | LEGKAYA_SLOZHNOST_UDACHA | Y (тест), U layer8 |
 
 ### Управление, бой, мир (движок)
 | № | В Mayhem City | Универсально | Правило | Код |
@@ -80,14 +83,24 @@
 | 56 | цепочка трюков (каждый новый трюк умножает приз) | разные приёмы подряд = больше награда | этот свод ↓ | ниже |
 | 57 | розыск (звёзды) | тревога мира растёт от поступков и гаснет, если спрятаться | этот свод ↓ | ниже |
 | 58 | транспорт ИИ, пешеходы, враги, полиция | мозги на правилах с таймерами, далёкое думает реже | II_PERSONAZHEY, ZHIVYE_MASSY, OPTIMIZACIYA | `mozgi.mjs`, U layer8b |
-| 59 | камера следует плавно | камера сопровождает героя | graf-mobile-follow-camera | — |
-| 60 | 7 видов оружия, 6 машин, 3 улучшения гаража | открываются постепенно, польза понятна | POSTEPENNO, PONYATNAYA_POLZA | — |
-| 61 | крыша с ящиками (полёт → добыча) | награда за трудный путь | UNIVERSAL | — |
+| 59 | камера следует плавно | камера сопровождает героя, смотрит вперёд, тряска | DVIZHOK_VID_SVERHU §4 | D kamera.mjs |
+| 60 | 7 видов оружия, 6 машин, 3 улучшения гаража | таблицы оружия и транспорта; открываются постепенно, польза понятна | DVIZHOK_VID_SVERHU §1–2, POSTEPENNO, PONYATNAYA_POLZA | D fizika.mjs, oruzhie.mjs |
+| 61 | планер, крыша с ящиками (полёт → добыча) | полёт с потоками, крыши ловят; награда за трудный путь | DVIZHOK_VID_SVERHU §6, UNIVERSAL | D polet.mjs |
+
+### Движок: физика, бой, эффекты, мир, интерфейс
+| № | В Mayhem City | Универсально | Правило | Код |
+|---|---|---|---|---|
+| 65 | физика машин, столкновения, стены | аркадный транспорт-капсула, импульсы, выталкивание из клеток | DVIZHOK_VID_SVERHU §1 | D fizika.mjs |
+| 66 | пули, граната, ракета, огнемёт, взрывы | снаряды мелкими шагами, свои не ранят своих, взрыв с потоком | §2 | D oruzhie.mjs |
+| 67 | дым, огонь, искры, обломки, следы | эффекты с потолками | §3 | D fx.mjs |
+| 68 | земля кусками, дома псевдо-3D | кэш кусков LRU + подгрузка, объём от центра экрана | §5 | D mir-kuski.mjs |
+| 69 | значки целей, стрелка за краем, миникарта | метки-фигуры, стрелка на краю | §7, BEZ_PRIMITIVOV | D znachki.mjs |
+| 70 | меню ☰, дневник, экран провала, облачко, заставка с рулём | интерфейс из готовых строителей | §8, CHISTYY_EKRAN | D ui.mjs |
 
 ### Звук, скорость, выпуск
 | № | В Mayhem City | Универсально | Правило | Код |
 |---|---|---|---|---|
-| 62 | тёплый звук, элегия, радио с развитием | ламповый тракт, без писков, музыка развивается | TEPLYY_ZVUK, ZVUK | U layer7 |
+| 62 | тёплый звук, элегия, радио с развитием | ламповый тракт, без писков, музыка развивается | TEPLYY_ZVUK, ZVUK | Z (тест), U layer7 |
 | 63 | адаптивное разрешение, подгрузка, далёкое реже | оптимизация на каждом витке | OPTIMIZACIYA_KAZHDYY_VITOK | U layer8b |
 | 64 | рус./англ. без рекламы + Playgama | одна игра → три версии | DVA_YAZYKA_I_SBORKA_PLAYGAMA | P |
 
