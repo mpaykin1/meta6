@@ -14,13 +14,15 @@ jobs:
       - name: Код свода
         working-directory: rules/primery-koda
         run: |
-          for t in test.mjs krugi-i-lor/test-krugi.mjs ii-personazhey/test-mozgi.mjs dvizhok-sverhu/test-dvizhok.mjs udacha/test-udacha.mjs teplyy-zvuk/test-zvuk.mjs mir-i-zhiteli/test-mir.mjs zhivoy-dialog/test-dialog.mjs pogonya-i-sezony/test-pogonya.mjs perenos/test-sverka.mjs lor-v-dialogah/test-lor.mjs; do
+          for t in test.mjs krugi-i-lor/test-krugi.mjs ii-personazhey/test-mozgi.mjs dvizhok-sverhu/test-dvizhok.mjs udacha/test-udacha.mjs teplyy-zvuk/test-zvuk.mjs mir-i-zhiteli/test-mir.mjs zhivoy-dialog/test-dialog.mjs pogonya-i-sezony/test-pogonya.mjs atlas-lithium/test-atlas.mjs perenos/test-sverka.mjs lor-v-dialogah/test-lor.mjs; do
             echo "== $t"; node "$t"
           done
       - name: Сверка переноса и ловушки (ПЕРЕНОС В ПРАВИЛА, К5)
         working-directory: rules/primery-koda
         run: |
           node perenos/sverka.mjs perenos/karta-pogonya.json
+          node perenos/sverka.mjs atlas-lithium/karta-atlas.json
+          node atlas-lithium/mutate-atlas.mjs
           node pogonya-i-sezony/mutate-pogonya.mjs
           node perenos/mutate-perenos.mjs
           node lor-v-dialogah/mutate-lor.mjs

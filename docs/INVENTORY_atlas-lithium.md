@@ -1,0 +1,409 @@
+# ИНВЕНТАРЬ: Atlas × Lithium 15
+Дата: 2026-12-14 · источник: rules/primery-koda/atlas-lithium/istochnik/atlas-lithium.html (226703 байт) · список вытащен скриптом inventar.mjs, не по памяти.
+
+| Категория | Число |
+|---|---|
+| районы-строители | 11 |
+| готовые ракурсы (atlasViews) | 28 |
+| события презентации | 41 |
+| кнопки | 30 |
+| материалы мира (шейдер world) | 43 |
+| материалы живых масс (шейдер wind) | 23 |
+| режимы движения живых масс | 22 |
+| виды частиц | 13 |
+| функции | 152 |
+| таблицы | 9 |
+| **всего пунктов сверки** | **161** |
+
+## Районы — 11
+- createLithiumLayer
+- createKarstCity
+- createSkyGardens
+- createTwilightDistrict
+- createCloudCitadel
+- createCaldera
+- createIceSand
+- createAbyss
+- createTidalCoast
+- createRailWorks
+- createLivingValley
+
+## Ракурсы — 28
+- atlas
+- karst
+- cave
+- skyGarden
+- flowers
+- twilight
+- bridge
+- temple
+- citadel
+- cableCar
+- tower
+- volcano
+- geysers
+- aurora
+- butterflies
+- glacier
+- dunes
+- palace
+- reef
+- jellyfish
+- whales
+- crabs
+- tide
+- rail
+- aqueduct
+- lock
+- deer
+- sentinel
+
+## События презентации — 41
+- hram (храм, камень)
+- plotina (храм, вода)
+- pozhar (храм, огонь)
+- lava (храм, огонь)
+- karst (карст, камень)
+- peshera (карст, вода)
+- podzemnyy-hram (карст, свет)
+- sady (сады, механизм)
+- cvety (сады, рост)
+- les (лес, свет)
+- most (лес, механизм)
+- citadel (цитадель, механизм)
+- kanatka (цитадель, механизм)
+- bashnya (цитадель, механизм)
+- vulkan (вулкан, огонь)
+- geyzery (вулкан, вода)
+- siyanie (лес, свет)
+- babochki (сады, существа)
+- lednik (лёд и песок, камень)
+- dyuny (лёд и песок, ветер)
+- dvorec (бездна, вода)
+- rif (бездна, существа)
+- meduzy (бездна, существа)
+- kity (побережье, существа)
+- kraby (побережье, существа)
+- priliv (побережье, вода)
+- poezd (железная дорога, механизм)
+- akveduk (железная дорога, вода)
+- shlyuz (железная дорога, механизм)
+- stado (долина, существа)
+- strazh (долина, механизм)
+- karta (весь мир, обзор)
+- derevnya (деревня, рост)
+- lodka (деревня, вода)
+- kaskad (деревня, вода)
+- melnica (деревня, механизм)
+- bereg-trav (остров трав, рост)
+- ostrov-ognya (остров огня, огонь)
+- kristally (остров кристаллов, свет)
+- runy (остров камней, камень)
+- nochnoy-les (ночной остров, свет)
+
+## Кнопки — 30
+- ♜ Храм Lithium
+- ◈ Презентация: случайные события мира
+- ⌖ Карта
+- ⛏ Разрушение: коснитесь храма
+- ≈ Открыть плотину
+- ♨ Поджечь дерево
+- ↺ Восстановить
+- ✚ Строить: коснитесь объекта
+- ◉ Форма кисти
+- ↶ Отменить
+- ↷ Повторить
+- ↓ Сохранить мир
+- ↑ Загрузить мир
+- ♫ Звук
+- ➶ Полёт над бесконечными островами (вращение пальцем)
+- ♨︎ Тепловые реакции: лава, лёд, вода
+- ◐ Временно-пространственное сглаживание света
+- ✦ Отделить и бросить фрагмент
+- ♟ Ходьба, плавание, планирование
+- ⛰ Карстовый город / пещера
+- ✿ Парящие сады / цветочная долина
+- ♧ Светящийся лес / разводной мост / подземный храм
+- ⇅ Поднять или опустить мост
+- ♜ Висячий город / канатная дорога / вращающаяся башня
+- ☄ Вулкан / гейзеры / сияние / бабочки
+- ❄ Ледник / песчаные дюны
+- ♒ Затопленный дворец / риф / медузы
+- ♋ Киты / крабы / приливные руины
+- 🚂 Железная дорога / акведук / шлюз
+- ♞ Стадо / каменный страж
+
+## Материалы world — 43
+- 1
+- 2
+- 3
+- 4
+- 5
+- 6
+- 7
+- 8
+- 9
+- 10
+- 11
+- 12
+- 13
+- 14
+- 15
+- 16
+- 17
+- 18
+- 19
+- 20
+- 21
+- 22
+- 23
+- 24
+- 25
+- 26
+- 27
+- 28
+- 29
+- 30
+- 31
+- 32
+- 33
+- 34
+- 35
+- 37
+- 38
+- 39
+- 40
+- 41
+- 42
+- 43
+- 44
+
+## Материалы живых масс — 23
+- 1
+- 2
+- 3
+- 4
+- 5
+- 6
+- 7
+- 8
+- 9
+- 10
+- 11
+- 12
+- 13
+- 14
+- 15
+- 16
+- 17
+- 18
+- 22
+- 23
+- 24
+- 25
+- 26
+
+## Режимы движения — 22
+- 1
+- 2
+- 3
+- 4
+- 5
+- 6
+- 7
+- 8
+- 9
+- 10
+- 11
+- 12
+- 13
+- 14
+- 15
+- 16
+- 17
+- 18
+- 19
+- 20
+- 21
+- 22
+
+## Виды частиц — 13
+- 0
+- 1
+- 2
+- 3
+- 4
+- 5
+- 6
+- 7
+- 8
+- 9
+- 10
+- 11
+- 12
+
+## Функции — 152
+- makeCausticAtlas
+- createLivingSurfaceTexture
+- fail
+- shader
+- prog
+- tri
+- quad
+- tube
+- rock
+- crystal
+- blade
+- tree
+- arch
+- disc
+- rune
+- flag
+- boat
+- flame
+- web
+- particle
+- height
+- terrain
+- pool
+- makeScene
+- buffer
+- box
+- ell
+- norm
+- bank
+- house
+- bankW
+- riverW
+- meadow
+- globalHeight
+- landMap
+- riverLink
+- oceanMesh
+- createLithiumLayer
+- rebuild
+- volume
+- bakeLight
+- markFaceBrick
+- allocTargets
+- bindInput
+- startPass
+- postprocess
+- postprocessInner
+- snap
+- restore
+- command
+- back
+- forward
+- save
+- load
+- upload
+- moveBody
+- rotateBody
+- updateBodies
+- cutThrow
+- surfaceAt
+- blocked
+- update
+- draw
+- pick
+- edit
+- release
+- ignite
+- reset
+- thermal
+- cycleBrush
+- noise
+- h
+- dispose
+- tile
+- stopWorkers
+- initWorkers
+- createKarstCity
+- boxV
+- meshLevel
+- createSkyGardens
+- island
+- batch
+- support
+- createTwilightDistrict
+- slab
+- drawForest
+- drawBridge
+- createCloudCitadel
+- ring
+- deck
+- roof
+- pavilion
+- cable
+- yaw
+- move
+- gondola
+- createCaldera
+- P
+- drawButterflies
+- surface
+- createIceSand
+- iceTop
+- edge
+- lift
+- drawIce
+- drawSand
+- createAbyss
+- pillar
+- pointed
+- ringTube
+- view
+- tide11
+- createTidalCoast
+- block
+- tr
+- qu
+- fin
+- whalePose
+- crabPose
+- createRailWorks
+- path
+- train
+- lockState
+- spawn
+- createLivingValley
+- oval
+- segment
+- resize
+- loc
+- uniforms
+- drawMesh
+- render
+- dot3
+- sluchaynost
+- ves
+- vybrat
+- sobratPrezentaciyu
+- obnovitPamyat
+- rakurs
+- nadZemley
+- perehod
+- zatemnenie
+- inerciya
+- sozdatRezhissera
+- flash
+- storyStart
+- storyStop
+- storyShot
+- storyPreview
+- storyTick
+- selectAtlasView
+- resume
+
+## Таблицы — 9
+- PI
+- CW
+- LX
+- SOLIDF
+- SYUZHET
+- ARKA
+- DERZHAT
+- TEMY
+- STORY_EVENTS
+
