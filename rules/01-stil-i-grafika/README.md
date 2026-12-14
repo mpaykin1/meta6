@@ -11,3 +11,5 @@
 - [graf-mobile-follow-camera.md](graf-mobile-follow-camera.md) — камера на телефоне следует за героем
 - [ZHIVYE_MASSY.md](ZHIVYE_MASSY.md) — поля, стаи, потоки и толпы для любой игры, с готовым движком
 - [GIBRID_GPU_2D.md](GIBRID_GPU_2D.md) — гибридная графика: земля и массы на GPU, герои на 2D-слое, свет поверх ночи, адаптивное качество
+
+- [ATLAS_LITHIUM_MIR.md](ATLAS_LITHIUM_MIR.md) — ATLAS × LITHIUM: живой мир из кода для игр по мотивам (14.12.2026)

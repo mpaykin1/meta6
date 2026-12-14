@@ -1,0 +1,958 @@
+{
+ "opisanie": "Atlas × Lithium 15: всё из игры → правила ATLAS_LITHIUM_MIR + SYUZHET_BEZ_SLOV и модули с тестом",
+ "istochniki": [
+  "istochnik/atlas-lithium.html"
+ ],
+ "tablicy": [],
+ "pravila": {
+  "M": "../../01-stil-i-grafika/ATLAS_LITHIUM_MIR.md",
+  "S": "../../04-syuzhet-i-scenarii/SYUZHET_BEZ_SLOV.md"
+ },
+ "kod": ".",
+ "test": "test-atlas.mjs",
+ "punkty": {
+  "функция:makeCausticAtlas": {
+   "pravilo": "M",
+   "metka": "makeCausticAtlas",
+   "kod": "poverhnosti.mjs",
+   "eksport": "makeCausticAtlas"
+  },
+  "функция:createLivingSurfaceTexture": {
+   "pravilo": "M",
+   "metka": "createLivingSurfaceTexture",
+   "istochnik": true
+  },
+  "функция:fail": {
+   "pravilo": "M",
+   "metka": "fail пишет",
+   "istochnik": true
+  },
+  "функция:shader": {
+   "pravilo": "M",
+   "metka": "shader и prog",
+   "istochnik": true
+  },
+  "функция:prog": {
+   "pravilo": "M",
+   "metka": "shader и prog",
+   "istochnik": true
+  },
+  "функция:tri": {
+   "pravilo": "M",
+   "metka": "tri, quad",
+   "kod": "geometriya.mjs",
+   "eksport": "sozdatGeometriyu"
+  },
+  "функция:quad": {
+   "pravilo": "M",
+   "metka": "tri, quad",
+   "kod": "geometriya.mjs",
+   "eksport": "sozdatGeometriyu"
+  },
+  "функция:tube": {
+   "pravilo": "M",
+   "metka": "tube (стволы",
+   "kod": "geometriya.mjs",
+   "eksport": "sozdatGeometriyu"
+  },
+  "функция:rock": {
+   "pravilo": "M",
+   "metka": "rock (валун",
+   "kod": "geometriya.mjs",
+   "eksport": "sozdatGeometriyu"
+  },
+  "функция:crystal": {
+   "pravilo": "M",
+   "metka": "crystal",
+   "kod": "geometriya.mjs",
+   "eksport": "sozdatGeometriyu"
+  },
+  "функция:blade": {
+   "pravilo": "M",
+   "metka": "blade (изогнутая",
+   "kod": "geometriya.mjs",
+   "eksport": "sozdatGeometriyu"
+  },
+  "функция:tree": {
+   "pravilo": "M",
+   "metka": "tree (ствол",
+   "istochnik": true
+  },
+  "функция:arch": {
+   "pravilo": "M",
+   "metka": "arch (арка",
+   "istochnik": true
+  },
+  "функция:disc": {
+   "pravilo": "M",
+   "metka": "disc (портал",
+   "kod": "geometriya.mjs",
+   "eksport": "sozdatGeometriyu"
+  },
+  "функция:rune": {
+   "pravilo": "M",
+   "metka": "rune (руна",
+   "istochnik": true
+  },
+  "функция:flag": {
+   "pravilo": "M",
+   "metka": "flag (флаг",
+   "istochnik": true
+  },
+  "функция:boat": {
+   "pravilo": "M",
+   "metka": "boat (лодка",
+   "istochnik": true
+  },
+  "функция:flame": {
+   "pravilo": "M",
+   "metka": "flame (7 языков",
+   "istochnik": true
+  },
+  "функция:web": {
+   "pravilo": "M",
+   "metka": "web (паутина",
+   "istochnik": true
+  },
+  "функция:particle": {
+   "pravilo": "M",
+   "metka": "particle (частица",
+   "istochnik": true
+  },
+  "функция:height": {
+   "pravilo": "M",
+   "metka": "height(s,x,z)",
+   "kod": "relef.mjs",
+   "eksport": "height"
+  },
+  "функция:terrain": {
+   "pravilo": "M",
+   "metka": "terrain",
+   "istochnik": true
+  },
+  "функция:pool": {
+   "pravilo": "M",
+   "metka": "pool",
+   "istochnik": true
+  },
+  "функция:makeScene": {
+   "pravilo": "M",
+   "metka": "makeScene",
+   "istochnik": true
+  },
+  "функция:buffer": {
+   "pravilo": "M",
+   "metka": "(buffer)",
+   "istochnik": true
+  },
+  "функция:box": {
+   "pravilo": "M",
+   "metka": "box/block/slab",
+   "kod": "geometriya.mjs",
+   "eksport": "sozdatGeometriyu"
+  },
+  "функция:ell": {
+   "pravilo": "M",
+   "metka": "ell и oval",
+   "kod": "geometriya.mjs",
+   "eksport": "sozdatGeometriyu"
+  },
+  "функция:norm": {
+   "pravilo": "M",
+   "metka": "norm",
+   "kod": "geometriya.mjs",
+   "eksport": "norm"
+  },
+  "функция:bank": {
+   "pravilo": "M",
+   "metka": "bank (берег",
+   "istochnik": true
+  },
+  "функция:house": {
+   "pravilo": "M",
+   "metka": "house (дом",
+   "istochnik": true
+  },
+  "функция:bankW": {
+   "pravilo": "M",
+   "metka": "bankW",
+   "kod": "relef.mjs",
+   "eksport": "bankW"
+  },
+  "функция:riverW": {
+   "pravilo": "M",
+   "metka": "riverW",
+   "kod": "relef.mjs",
+   "eksport": "riverW"
+  },
+  "функция:meadow": {
+   "pravilo": "M",
+   "metka": "meadow",
+   "kod": "relef.mjs",
+   "eksport": "meadow"
+  },
+  "функция:globalHeight": {
+   "pravilo": "M",
+   "metka": "globalHeight",
+   "kod": "relef.mjs",
+   "eksport": "globalHeight"
+  },
+  "функция:landMap": {
+   "pravilo": "M",
+   "metka": "landMap",
+   "kod": "relef.mjs",
+   "eksport": "setkaVysot"
+  },
+  "функция:riverLink": {
+   "pravilo": "M",
+   "metka": "riverLink",
+   "istochnik": true
+  },
+  "функция:oceanMesh": {
+   "pravilo": "M",
+   "metka": "oceanMesh",
+   "istochnik": true
+  },
+  "функция:createLithiumLayer": {
+   "pravilo": "M",
+   "metka": "createLithiumLayer",
+   "istochnik": true
+  },
+  "функция:rebuild": {
+   "pravilo": "M",
+   "metka": "rebuild",
+   "kod": "voksel.mjs",
+   "eksport": "sozdatSetku"
+  },
+  "функция:volume": {
+   "pravilo": "M",
+   "metka": "volume",
+   "istochnik": true
+  },
+  "функция:bakeLight": {
+   "pravilo": "M",
+   "metka": "bakeLight",
+   "kod": "voksel.mjs",
+   "eksport": "zapechSvet"
+  },
+  "функция:markFaceBrick": {
+   "pravilo": "M",
+   "metka": "markFaceBrick",
+   "kod": "voksel.mjs",
+   "eksport": "sozdatSetku"
+  },
+  "функция:allocTargets": {
+   "pravilo": "M",
+   "metka": "allocTargets",
+   "istochnik": true
+  },
+  "функция:bindInput": {
+   "pravilo": "M",
+   "metka": "bindInput",
+   "istochnik": true
+  },
+  "функция:startPass": {
+   "pravilo": "M",
+   "metka": "startPass",
+   "istochnik": true
+  },
+  "функция:postprocess": {
+   "pravilo": "M",
+   "metka": "postprocess",
+   "kod": "kamera-i-skorost.mjs",
+   "eksport": "ramkaEkrana"
+  },
+  "функция:postprocessInner": {
+   "pravilo": "M",
+   "metka": "postprocessInner",
+   "kod": "kamera-i-skorost.mjs",
+   "eksport": "rasshirit"
+  },
+  "функция:snap": {
+   "pravilo": "M",
+   "metka": "snap",
+   "kod": "voksel.mjs",
+   "eksport": "sozdatIstoriyu"
+  },
+  "функция:restore": {
+   "pravilo": "M",
+   "metka": "restore",
+   "kod": "voksel.mjs",
+   "eksport": "sozdatIstoriyu"
+  },
+  "функция:command": {
+   "pravilo": "M",
+   "metka": "command",
+   "kod": "voksel.mjs",
+   "eksport": "sozdatIstoriyu"
+  },
+  "функция:back": {
+   "pravilo": "M",
+   "metka": "back, forward",
+   "kod": "voksel.mjs",
+   "eksport": "sozdatIstoriyu"
+  },
+  "функция:forward": {
+   "pravilo": "M",
+   "metka": "forward",
+   "kod": "voksel.mjs",
+   "eksport": "sozdatIstoriyu"
+  },
+  "функция:save": {
+   "pravilo": "M",
+   "metka": "save/load",
+   "kod": "voksel.mjs",
+   "eksport": "sohranit"
+  },
+  "функция:load": {
+   "pravilo": "M",
+   "metka": "save/load",
+   "kod": "voksel.mjs",
+   "eksport": "zagruzit"
+  },
+  "функция:upload": {
+   "pravilo": "M",
+   "metka": "upload",
+   "kod": "voksel.mjs",
+   "eksport": "sozdatSetku"
+  },
+  "функция:moveBody": {
+   "pravilo": "M",
+   "metka": "moveBody",
+   "kod": "voksel.mjs",
+   "eksport": "moveBody"
+  },
+  "функция:rotateBody": {
+   "pravilo": "M",
+   "metka": "rotateBody",
+   "kod": "voksel.mjs",
+   "eksport": "rotateBody"
+  },
+  "функция:updateBodies": {
+   "pravilo": "M",
+   "metka": "updateBodies",
+   "kod": "voksel.mjs",
+   "eksport": "updateBodies"
+  },
+  "функция:cutThrow": {
+   "pravilo": "M",
+   "metka": "cutThrow",
+   "istochnik": true
+  },
+  "функция:surfaceAt": {
+   "pravilo": "M",
+   "metka": "surfaceAt",
+   "istochnik": true
+  },
+  "функция:blocked": {
+   "pravilo": "M",
+   "metka": "blocked",
+   "istochnik": true
+  },
+  "функция:update": {
+   "pravilo": "M",
+   "metka": "update — шаг мира",
+   "kod": "stihii.mjs",
+   "eksport": "update"
+  },
+  "функция:draw": {
+   "pravilo": "M",
+   "metka": "каждый кадр храма — draw",
+   "istochnik": true
+  },
+  "функция:pick": {
+   "pravilo": "M",
+   "metka": "pick (луч",
+   "kod": "voksel.mjs",
+   "eksport": "pick"
+  },
+  "функция:edit": {
+   "pravilo": "M",
+   "metka": "edit (кисти",
+   "kod": "stihii.mjs",
+   "eksport": "edit"
+  },
+  "функция:release": {
+   "pravilo": "M",
+   "metka": "release",
+   "kod": "stihii.mjs",
+   "eksport": "release"
+  },
+  "функция:ignite": {
+   "pravilo": "M",
+   "metka": "ignite",
+   "kod": "stihii.mjs",
+   "eksport": "ignite"
+  },
+  "функция:reset": {
+   "pravilo": "M",
+   "metka": "reset — исходный храм",
+   "istochnik": true
+  },
+  "функция:thermal": {
+   "pravilo": "M",
+   "metka": "thermal",
+   "kod": "stihii.mjs",
+   "eksport": "thermal"
+  },
+  "функция:cycleBrush": {
+   "pravilo": "M",
+   "metka": "cycleBrush",
+   "kod": "stihii.mjs",
+   "eksport": "KISTI"
+  },
+  "функция:noise": {
+   "pravilo": "M",
+   "metka": "noise с зерном",
+   "kod": "relef.mjs",
+   "eksport": "noise"
+  },
+  "функция:h": {
+   "pravilo": "M",
+   "metka": "h / dalniezemli",
+   "kod": "relef.mjs",
+   "eksport": "dalnieZemli"
+  },
+  "функция:dispose": {
+   "pravilo": "M",
+   "metka": "dispose",
+   "kod": "kamera-i-skorost.mjs",
+   "eksport": "planStriminga"
+  },
+  "функция:tile": {
+   "pravilo": "M",
+   "metka": "стриминг (tile",
+   "kod": "kamera-i-skorost.mjs",
+   "eksport": "nuzhnyePlitki"
+  },
+  "функция:stopWorkers": {
+   "pravilo": "M",
+   "metka": "stopWorkers",
+   "istochnik": true
+  },
+  "функция:initWorkers": {
+   "pravilo": "M",
+   "metka": "initWorkers",
+   "istochnik": true
+  },
+  "функция:createKarstCity": {
+   "pravilo": "M",
+   "metka": "createKarstCity",
+   "istochnik": true
+  },
+  "функция:boxV": {
+   "pravilo": "M",
+   "metka": "boxV",
+   "istochnik": true
+  },
+  "функция:meshLevel": {
+   "pravilo": "M",
+   "metka": "meshLevel",
+   "kod": "voksel.mjs",
+   "eksport": "zhadnyyMesh"
+  },
+  "функция:createSkyGardens": {
+   "pravilo": "M",
+   "metka": "createSkyGardens",
+   "istochnik": true
+  },
+  "функция:island": {
+   "pravilo": "M",
+   "metka": "island (парящий остров)",
+   "istochnik": true
+  },
+  "функция:batch": {
+   "pravilo": "M",
+   "metka": "batch — инстансы",
+   "istochnik": true
+  },
+  "функция:support": {
+   "pravilo": "M",
+   "metka": "support (на что встать)",
+   "kod": "mekhanizmy.mjs",
+   "eksport": "opora"
+  },
+  "функция:createTwilightDistrict": {
+   "pravilo": "M",
+   "metka": "createTwilightDistrict",
+   "istochnik": true
+  },
+  "функция:slab": {
+   "pravilo": "M",
+   "metka": "box/block/slab",
+   "kod": "geometriya.mjs",
+   "eksport": "sozdatGeometriyu"
+  },
+  "функция:drawForest": {
+   "pravilo": "M",
+   "metka": "drawForest",
+   "istochnik": true
+  },
+  "функция:drawBridge": {
+   "pravilo": "M",
+   "metka": "drawBridge",
+   "kod": "mekhanizmy.mjs",
+   "eksport": "mostUgol"
+  },
+  "функция:createCloudCitadel": {
+   "pravilo": "M",
+   "metka": "createCloudCitadel",
+   "istochnik": true
+  },
+  "функция:ring": {
+   "pravilo": "M",
+   "metka": "ring (кольцо",
+   "kod": "geometriya.mjs",
+   "eksport": "sozdatGeometriyu"
+  },
+  "функция:deck": {
+   "pravilo": "M",
+   "metka": "deck/roof/pavilion",
+   "istochnik": true
+  },
+  "функция:roof": {
+   "pravilo": "M",
+   "metka": "deck/roof/pavilion",
+   "istochnik": true
+  },
+  "функция:pavilion": {
+   "pravilo": "M",
+   "metka": "deck/roof/pavilion",
+   "istochnik": true
+  },
+  "функция:cable": {
+   "pravilo": "M",
+   "metka": "канатка cable",
+   "kod": "mekhanizmy.mjs",
+   "eksport": "cable"
+  },
+  "функция:yaw": {
+   "pravilo": "M",
+   "metka": "yaw, move",
+   "kod": "mekhanizmy.mjs",
+   "eksport": "yaw"
+  },
+  "функция:move": {
+   "pravilo": "M",
+   "metka": "yaw, move",
+   "istochnik": true
+  },
+  "функция:gondola": {
+   "pravilo": "M",
+   "metka": "gondola (трос",
+   "kod": "mekhanizmy.mjs",
+   "eksport": "gondola"
+  },
+  "функция:createCaldera": {
+   "pravilo": "M",
+   "metka": "createCaldera",
+   "istochnik": true
+  },
+  "функция:P": {
+   "pravilo": "M",
+   "metka": "склон P(a,r)",
+   "istochnik": true
+  },
+  "функция:drawButterflies": {
+   "pravilo": "M",
+   "metka": "drawButterflies",
+   "istochnik": true
+  },
+  "функция:surface": {
+   "pravilo": "M",
+   "metka": "surface района",
+   "istochnik": true
+  },
+  "функция:createIceSand": {
+   "pravilo": "M",
+   "metka": "createIceSand",
+   "istochnik": true
+  },
+  "функция:iceTop": {
+   "pravilo": "M",
+   "metka": "iceTop",
+   "kod": "relef.mjs",
+   "eksport": "iceTop"
+  },
+  "функция:edge": {
+   "pravilo": "M",
+   "metka": "iceTop и edge",
+   "kod": "relef.mjs",
+   "eksport": "edge"
+  },
+  "функция:lift": {
+   "pravilo": "M",
+   "metka": "lift — дюны",
+   "kod": "relef.mjs",
+   "eksport": "lift"
+  },
+  "функция:drawIce": {
+   "pravilo": "M",
+   "metka": "drawIce",
+   "istochnik": true
+  },
+  "функция:drawSand": {
+   "pravilo": "M",
+   "metka": "drawSand",
+   "istochnik": true
+  },
+  "функция:createAbyss": {
+   "pravilo": "M",
+   "metka": "createAbyss",
+   "istochnik": true
+  },
+  "функция:pillar": {
+   "pravilo": "M",
+   "metka": "pillar и pointed",
+   "istochnik": true
+  },
+  "функция:pointed": {
+   "pravilo": "M",
+   "metka": "pillar и pointed",
+   "istochnik": true
+  },
+  "функция:ringTube": {
+   "pravilo": "M",
+   "metka": "ringTube",
+   "istochnik": true
+  },
+  "функция:view": {
+   "pravilo": "M",
+   "metka": "view (готовые ракурсы)",
+   "istochnik": true
+  },
+  "функция:tide11": {
+   "pravilo": "M",
+   "metka": "tide11",
+   "kod": "relef.mjs",
+   "eksport": "tide"
+  },
+  "функция:createTidalCoast": {
+   "pravilo": "M",
+   "metka": "createTidalCoast",
+   "istochnik": true
+  },
+  "функция:block": {
+   "pravilo": "M",
+   "metka": "box/block/slab",
+   "kod": "geometriya.mjs",
+   "eksport": "sozdatGeometriyu"
+  },
+  "функция:tr": {
+   "pravilo": "M",
+   "metka": "tr, qu, fin",
+   "istochnik": true
+  },
+  "функция:qu": {
+   "pravilo": "M",
+   "metka": "tr, qu, fin",
+   "istochnik": true
+  },
+  "функция:fin": {
+   "pravilo": "M",
+   "metka": "tr, qu, fin",
+   "istochnik": true
+  },
+  "функция:whalePose": {
+   "pravilo": "M",
+   "metka": "whalePose",
+   "kod": "mekhanizmy.mjs",
+   "eksport": "whalePose"
+  },
+  "функция:crabPose": {
+   "pravilo": "M",
+   "metka": "crabPose",
+   "kod": "mekhanizmy.mjs",
+   "eksport": "crabPose"
+  },
+  "функция:createRailWorks": {
+   "pravilo": "M",
+   "metka": "createRailWorks",
+   "istochnik": true
+  },
+  "функция:path": {
+   "pravilo": "M",
+   "metka": "«восьмёрка» path",
+   "kod": "mekhanizmy.mjs",
+   "eksport": "railPath"
+  },
+  "функция:train": {
+   "pravilo": "M",
+   "metka": "поезд train",
+   "kod": "mekhanizmy.mjs",
+   "eksport": "train"
+  },
+  "функция:lockState": {
+   "pravilo": "M",
+   "metka": "lockState",
+   "kod": "mekhanizmy.mjs",
+   "eksport": "lockState"
+  },
+  "функция:spawn": {
+   "pravilo": "M",
+   "metka": "spawn (где появиться",
+   "istochnik": true
+  },
+  "функция:createLivingValley": {
+   "pravilo": "M",
+   "metka": "createLivingValley",
+   "kod": "mekhanizmy.mjs",
+   "eksport": "deerPath"
+  },
+  "функция:oval": {
+   "pravilo": "M",
+   "metka": "ell и oval",
+   "kod": "geometriya.mjs",
+   "eksport": "sozdatGeometriyu"
+  },
+  "функция:segment": {
+   "pravilo": "M",
+   "metka": "segment",
+   "kod": "mekhanizmy.mjs",
+   "eksport": "segment"
+  },
+  "функция:resize": {
+   "pravilo": "M",
+   "metka": "resize: пиксели",
+   "kod": "kamera-i-skorost.mjs",
+   "eksport": "kachestvo"
+  },
+  "функция:loc": {
+   "pravilo": "M",
+   "metka": "loc — по имени",
+   "istochnik": true
+  },
+  "функция:uniforms": {
+   "pravilo": "M",
+   "metka": "uniforms ставит",
+   "istochnik": true
+  },
+  "функция:drawMesh": {
+   "pravilo": "M",
+   "metka": "drawMesh рисует",
+   "istochnik": true
+  },
+  "функция:render": {
+   "pravilo": "M",
+   "metka": "render каждый кадр",
+   "kod": "kamera-i-skorost.mjs",
+   "eksport": "oblet"
+  },
+  "функция:dot3": {
+   "pravilo": "M",
+   "metka": "dot3",
+   "istochnik": true
+  },
+  "функция:sluchaynost": {
+   "pravilo": "S",
+   "metka": "sluchaynost",
+   "kod": "syuzhet-mira.mjs",
+   "eksport": "sluchaynost"
+  },
+  "функция:ves": {
+   "pravilo": "S",
+   "metka": "ves",
+   "kod": "syuzhet-mira.mjs",
+   "eksport": "ves"
+  },
+  "функция:vybrat": {
+   "pravilo": "S",
+   "metka": "vybrat",
+   "kod": "syuzhet-mira.mjs",
+   "eksport": "vybrat"
+  },
+  "функция:sobratPrezentaciyu": {
+   "pravilo": "S",
+   "metka": "sobratPrezentaciyu",
+   "kod": "syuzhet-mira.mjs",
+   "eksport": "sobratPrezentaciyu"
+  },
+  "функция:obnovitPamyat": {
+   "pravilo": "S",
+   "metka": "obnovitPamyat",
+   "kod": "syuzhet-mira.mjs",
+   "eksport": "obnovitPamyat"
+  },
+  "функция:rakurs": {
+   "pravilo": "S",
+   "metka": "rakurs",
+   "kod": "syuzhet-mira.mjs",
+   "eksport": "rakurs"
+  },
+  "функция:nadZemley": {
+   "pravilo": "S",
+   "metka": "nadZemley",
+   "kod": "syuzhet-mira.mjs",
+   "eksport": "nadZemley"
+  },
+  "функция:perehod": {
+   "pravilo": "S",
+   "metka": "perehod",
+   "kod": "syuzhet-mira.mjs",
+   "eksport": "perehod"
+  },
+  "функция:zatemnenie": {
+   "pravilo": "S",
+   "metka": "zatemnenie",
+   "kod": "syuzhet-mira.mjs",
+   "eksport": "zatemnenie"
+  },
+  "функция:inerciya": {
+   "pravilo": "S",
+   "metka": "inerciya",
+   "kod": "syuzhet-mira.mjs",
+   "eksport": "inerciya"
+  },
+  "функция:sozdatRezhissera": {
+   "pravilo": "S",
+   "metka": "sozdatRezhissera",
+   "kod": "syuzhet-mira.mjs",
+   "eksport": "sozdatRezhissera"
+  },
+  "функция:flash": {
+   "pravilo": "M",
+   "metka": "flash",
+   "istochnik": true
+  },
+  "функция:storyStart": {
+   "pravilo": "S",
+   "metka": "storyStart",
+   "istochnik": true
+  },
+  "функция:storyStop": {
+   "pravilo": "S",
+   "metka": "storyStop",
+   "istochnik": true
+  },
+  "функция:storyShot": {
+   "pravilo": "S",
+   "metka": "storyShot",
+   "istochnik": true
+  },
+  "функция:storyPreview": {
+   "pravilo": "S",
+   "metka": "storyPreview",
+   "istochnik": true
+  },
+  "функция:storyTick": {
+   "pravilo": "S",
+   "metka": "storyTick",
+   "istochnik": true
+  },
+  "функция:selectAtlasView": {
+   "pravilo": "S",
+   "metka": "selectAtlasView",
+   "istochnik": true
+  },
+  "функция:resume": {
+   "pravilo": "M",
+   "metka": "resume останавливает",
+   "istochnik": true
+  },
+  "таблица:PI": {
+   "pravilo": "M",
+   "metka": "PI и TAU",
+   "istochnik": true
+  },
+  "таблица:CW": {
+   "pravilo": "M",
+   "metka": "ширина CW",
+   "kod": "voksel.mjs",
+   "eksport": "urovniLOD"
+  },
+  "таблица:LX": {
+   "pravilo": "M",
+   "metka": "(LX = 96/4",
+   "kod": "voksel.mjs",
+   "eksport": "zapechSvet"
+  },
+  "таблица:SOLIDF": {
+   "pravilo": "M",
+   "metka": "SOLIDF",
+   "kod": "voksel.mjs",
+   "eksport": "SOLIDF"
+  },
+  "таблица:SYUZHET": {
+   "pravilo": "S",
+   "metka": "SYUZHET",
+   "kod": "syuzhet-mira.mjs",
+   "eksport": "sozdatRezhissera"
+  },
+  "таблица:ARKA": {
+   "pravilo": "S",
+   "metka": "ARKA",
+   "kod": "syuzhet-mira.mjs",
+   "eksport": "ARKA"
+  },
+  "таблица:DERZHAT": {
+   "pravilo": "S",
+   "metka": "DERZHAT",
+   "kod": "syuzhet-mira.mjs",
+   "eksport": "DERZHAT"
+  },
+  "таблица:TEMY": {
+   "pravilo": "S",
+   "metka": "TEMY",
+   "kod": "syuzhet-mira.mjs",
+   "eksport": "TEMY"
+  },
+  "таблица:STORY_EVENTS": {
+   "pravilo": "S",
+   "metka": "STORY_EVENTS",
+   "kod": "sobytiya-atlas.mjs",
+   "eksport": "STORY_EVENTS"
+  }
+ },
+ "trebovaniya": [
+  {
+   "tekst": "презентация каждый раз рандомная",
+   "pravilo": "S",
+   "metka": "каждый раз рандомная"
+  },
+  {
+   "tekst": "презентация показывает разные события из игры",
+   "pravilo": "S",
+   "metka": "разные события из игры"
+  },
+  {
+   "tekst": "игры на другие темы тем же способом повествования и презентации",
+   "pravilo": "S",
+   "metka": "тем же способом повествования и презентации"
+  },
+  {
+   "tekst": "всё из игры на GitHub с примерами кода, чтобы делать другие игры по мотивам",
+   "pravilo": "M",
+   "metka": "с примерами кода"
+  },
+  {
+   "tekst": "ничего не тормозит без потери качества графики и анимаций",
+   "pravilo": "M",
+   "metka": "чтобы ничего не тормозило без потери качества графики и анимаций"
+  },
+  {
+   "tekst": "звук на iPhone запускается надёжно",
+   "pravilo": "M",
+   "metka": "audioSession"
+  },
+  {
+   "tekst": "джойстик не перекрывает кнопки на маленьких телефонах",
+   "pravilo": "M",
+   "metka": "джойстик ставится над панелью кнопок"
+  },
+  {
+   "tekst": "никаких прямых краёв моря",
+   "pravilo": "M",
+   "metka": "исправлено дальнее море"
+  },
+  {
+   "tekst": "экран чистый — презентация без надписей",
+   "pravilo": "S",
+   "metka": "ни титров, ни подписей"
+  },
+  {
+   "tekst": "палец игрока главнее презентации",
+   "pravilo": "S",
+   "metka": "Палец игрока главнее"
+  }
+ ]
+}
