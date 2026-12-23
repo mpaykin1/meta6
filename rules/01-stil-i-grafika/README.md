@@ -11,3 +11,4 @@
 - [graf-mobile-follow-camera.md](graf-mobile-follow-camera.md) — камера на телефоне следует за героем
 - [ZHIVYE_MASSY.md](ZHIVYE_MASSY.md) — поля, стаи, потоки и толпы для любой игры, с готовым движком
 - [GIBRID_GPU_2D.md](GIBRID_GPU_2D.md) — гибридная графика: земля и массы на GPU, герои на 2D-слое, свет поверх ночи, адаптивное качество
+- [BEZ_UPROSHCHENIYA.md](BEZ_UPROSHCHENIYA.md) — ЗАПРЕТ УПРОЩАТЬ МОДЕЛИ (23.12.2026)
