@@ -8,6 +8,7 @@
 - [OBSERVER_WORLD_V7.md](OBSERVER_WORLD_V7.md) — принятая версия Observer World V7
 - [ISLAND_BIOMES.md](ISLAND_BIOMES.md) — независимые миры Острова сумерек
 - [SUMERKI_I_PEPEL_UROKI.md](SUMERKI_I_PEPEL_UROKI.md) — уроки «Сумерки и пепел» и неприкосновенные эталоны Острова сумерек
+- [ZHIVOY_GRUZ_PLAN_SYUZHETA.md](ZHIVOY_GRUZ_PLAN_SYUZHETA.md) — **ЖИВОЙ ГРУЗ, план бесконечного сюжета (28.12.2026):** только план, делать после слова владельца «делай»; память, реплики без повтора, возвращение людей в новых ролях, тайна из трёх частей, сломанный факт каждый круг, проверка на 100 кругов
 - [abyss.md](abyss.md) — ABYSS GLOW — полный свод ассетов
 - [three-worlds.md](three-worlds.md) — THREE-WORLDS — короткая версия
 - [THREE_WORLDS_MERGE_RU.md](THREE_WORLDS_MERGE_RU.md) — THREE-WORLDS — подробный план объединения
