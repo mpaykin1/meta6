@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { newStory, nextRound, meet, remember, learn, say, comeBack, secret, flip, stock } from './tajny.mjs';
+import { newStory, nextRound, meet, remember, learn, say, comeBack, secret, flip, stock, fresh, truth, turnDue } from './tajny.mjs';
 const names = ['Лёня', 'Хирург', 'Отец', 'Ася', 'Эдуард', 'Тамара', 'Марина'], deeds = ['нанял', 'довёз', 'соврал', 'продал'];
 const people = names.map(id => ({ id, roles: deeds.map(deed => ({ id: 'после «' + deed + '»', deed })) }));
 const hidden = ['привёз', 'подписал', 'взял деньги', 'спрятал живого', 'подменил', 'промолчал', 'выдал себя', 'вернул не то'].map(id => ({ id }));
@@ -24,3 +24,19 @@ for (let seed = 1; seed <= 20; seed++) {
   assert.equal(new Set(turns).size, 8);
 }
 console.log('OK: 20 историй по 100 кругов, повторов реплик и тайн нет, возвращения объяснены, сломаны только известные факты');
+
+// Непредсказуемость
+const kinds = Array.from({ length: 10 }, (_, i) => 'вид ' + i), versions = [{ id: 'живой', not: ['видели могилу'] }, { id: 'голос' }, { id: 'не один' }];
+const answers = new Set(), gaps = new Set();
+for (let seed = 1; seed <= 200; seed++) {
+  let s = newStory(seed); const seen = []; let prev = s.round, first = truth(s, 'Гена', versions); answers.add(first);
+  for (let r = 0; r < 100; r++) {
+    const k = fresh(s, 'вид круга', kinds, 3); assert.ok(k && !seen.slice(-3).includes(k), 'вид круга повторился'); seen.push(k);
+    if (turnDue(s)) { const g = s.round - prev; assert.ok(g >= 5 && g <= 9, 'перемена не в срок: ' + g); gaps.add(g); prev = s.round; }
+    assert.equal(truth(s, 'Гена', versions), first, 'ответ поменялся'); nextRound(s); s = JSON.parse(JSON.stringify(s));
+  }
+  assert.equal(new Set(seen).size, 10, 'какой-то вид не встретился');
+  const z = newStory(seed); learn(z, 'видели могилу'); assert.notEqual(truth(z, 'Гена', versions), 'живой', 'ответ спорит с увиденным');
+}
+assert.equal(answers.size, 3); assert.equal(gaps.size, 5);
+console.log('OK: 200 историй, вид круга не повторяется, все три ответа встречаются, срок перемены от 5 до 9 кругов');
