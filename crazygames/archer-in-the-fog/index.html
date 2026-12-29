@@ -1,5 +1,5 @@
-<!doctype html><html><head>
-<meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style>@font-face{font-family:'Russo One';font-style:normal;font-weight:400;src:url('russo-latin.woff2') format('woff2');font-display:swap}
+<!doctype html><html lang="en"><head>
+<meta charset=utf8><script src="playgama-bridge.js"></script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style>@font-face{font-family:'Russo One';font-style:normal;font-weight:400;src:url('russo-latin.woff2') format('woff2');font-display:swap}
 @font-face{font-family:'Russo One';font-style:normal;font-weight:400;src:url('russo-cyrillic.woff2') format('woff2');font-display:swap}</style>  <script type="module" crossorigin src="./assets/index-xsRfS2lk.js"></script>
 </head><body>
 <title>Archer in the Fog</title>
@@ -81,6 +81,12 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
 #bRevive{display:flex;align-items:center;justify-content:center;gap:10px;background:linear-gradient(180deg,#ff6b7a,#c2303f);border-color:#ffb3ba}
 #bRevive .rv{width:16px;height:14px;background:#fff;clip-path:polygon(50% 100%,0 45%,0 15%,20% 0,40% 0,50% 15%,60% 0,80% 0,100% 15%,100% 45%)}
 
+#bSnd{position:fixed;z-index:5;top:calc(env(safe-area-inset-top) + 58px);right:16px;width:42px;height:38px;padding:0;display:flex;align-items:center;justify-content:center;color:#fff;background:var(--panel);border:1px solid var(--line);cursor:pointer;opacity:.85}
+#bSnd svg{width:22px;height:17px}#bSnd .x{display:none}#bSnd[aria-pressed=false] .x{display:inline}#bSnd[aria-pressed=false] .w{display:none}
+/* узкий телефон: подпись уровня между значками, здоровье дракона не заходит на сердечки */
+#lvl{left:74px;right:74px}
+#hp{width:max-content;max-width:min(calc(100vw - 246px),420px);justify-content:center}#hp i{flex:0 1 22px;min-width:5px}
+@media(max-width:374px){#hearts{gap:2px}#hearts .ht{width:10px;height:9px}#hp{gap:2px;max-width:136px}}
 </style>
 
 <canvas id="c"></canvas>
@@ -97,6 +103,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
   <div id="lvl"></div>
   <button class="hb" id="bShop" aria-label="Weapons"><svg viewBox="0 0 11 11" fill="currentColor" aria-hidden="true"><rect x="2" y="0" width="2" height="1"/><rect x="4" y="1" width="1" height="1"/><rect x="5" y="2" width="1" height="2"/><rect x="6" y="4" width="1" height="3"/><rect x="5" y="7" width="1" height="2"/><rect x="4" y="9" width="1" height="1"/><rect x="2" y="10" width="2" height="1"/><rect x="2" y="1" width="1" height="9" opacity=".55"/><rect x="3" y="5" width="7" height="1"/><rect x="9" y="4" width="1" height="3"/></svg></button><button class="hb" id="bFreeze">❄ 0</button>
 </div>
+<button id="bSnd" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 16 12" fill="currentColor" aria-hidden="true"><path d="M1 4h3l4-3v10L4 8H1z"/><g class="w"><rect x="10" y="4" width="1" height="4"/><rect x="12" y="2" width="1" height="8"/><rect x="14" y="1" width="1" height="10"/></g><g class="x"><rect x="10" y="3" width="1" height="1"/><rect x="11" y="4" width="1" height="1"/><rect x="12" y="5" width="1" height="2"/><rect x="13" y="4" width="1" height="1"/><rect x="14" y="3" width="1" height="1"/><rect x="11" y="7" width="1" height="1"/><rect x="10" y="8" width="1" height="1"/><rect x="13" y="7" width="1" height="1"/><rect x="14" y="8" width="1" height="1"/></g></svg></button>
 <div id="menu" class="ov">
   <h1>ARCHER<br>IN THE FOG</h1>
   <p>Hit the dragon before it gets angry. Otherwise it destroys your tower, and you fall to the next.</p>
@@ -115,6 +122,6 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
   </div>
 </div>
 
-<script src="playgama-bridge.js"></script>
+
 
 </body></html>
