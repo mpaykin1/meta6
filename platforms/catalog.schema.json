@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mpaykin1.github.io/meta6/platforms/catalog.schema.json",
+  "title": "META GAMES shared catalog",
+  "type": "object",
+  "required": ["schemaVersion", "games"],
+  "properties": {
+    "schemaVersion": { "type": "string" },
+    "generatedAt": { "type": "string" },
+    "channel": { "type": "string" },
+    "adsEnabled": { "type": "boolean" },
+    "games": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "dir", "entry", "steamEligible", "androidEligible"],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "dir": { "type": "string" },
+          "entry": { "type": "string" },
+          "source": { "type": "string" },
+          "steamEligible": { "type": "boolean" },
+          "androidEligible": { "type": "boolean" },
+          "rightsStatus": { "type": "string" },
+          "botStatus": { "type": "string" }
+        }
+      }
+    }
+  }
+}

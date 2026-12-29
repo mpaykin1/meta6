@@ -2,6 +2,8 @@ node_modules/
 dist/
 release/
 android/
+catalog.json
 npm-debug.log*
 *.keystore
 *.jks
+.steam-upload/
