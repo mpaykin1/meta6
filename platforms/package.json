@@ -8,8 +8,11 @@
     "prepare:web": "node scripts/prepare-web.mjs web",
     "prepare:steam": "node scripts/prepare-web.mjs steam",
     "prepare:play": "node scripts/prepare-web.mjs google-play",
+    "catalog": "node scripts/build-catalog.mjs steam",
+    "verify:steam": "node scripts/verify-steam-pack.mjs",
     "desktop:dev": "npm run prepare:steam && electron .",
-    "desktop:pack": "npm run prepare:steam && electron-builder --win portable --x64",
+    "desktop:pack": "npm run prepare:steam && electron-builder --win dir --x64 && node scripts/verify-steam-pack.mjs --unpacked release/win-unpacked",
+    "desktop:pack:portable": "npm run prepare:steam && electron-builder --win portable --x64",
     "android:init": "cap add android",
     "android:sync": "cap sync android"
   },
@@ -35,7 +38,7 @@
       { "from": "dist/www", "to": "web" }
     ],
     "win": {
-      "target": ["portable"],
+      "target": ["dir"],
       "signAndEditExecutable": false
     }
   }

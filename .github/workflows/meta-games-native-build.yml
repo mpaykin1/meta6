@@ -1,11 +1,38 @@
 name: META GAMES native packages
 
-# Build candidates only: no Play Console / Steam publication, signing, or auto-publishing.
 on:
   workflow_dispatch:
+    inputs:
+      promote_public:
+        description: Request Steam default/public after beta upload (owner confirms in the Steam mobile app)
+        type: boolean
+        default: false
   pull_request:
     paths:
       - 'platforms/**'
+      - 'games/**'
+      - 'meta-games/**'
+      - 'meta-games-worlds/**'
+      - 'audio/**'
+      - 'shared/**'
+      - 'observer-world-en-v7/**'
+      - 'ashen-sumerek/**'
+      - 'underwater-world/**'
+      - 'three-worlds-game/**'
+      - '.github/workflows/meta-games-native-build.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'platforms/**'
+      - 'games/**'
+      - 'meta-games/**'
+      - 'meta-games-worlds/**'
+      - 'audio/**'
+      - 'shared/**'
+      - 'observer-world-en-v7/**'
+      - 'ashen-sumerek/**'
+      - 'underwater-world/**'
+      - 'three-worlds-game/**'
       - '.github/workflows/meta-games-native-build.yml'
 
 permissions:
@@ -24,16 +51,63 @@ jobs:
       - name: Install native packager
         working-directory: platforms
         run: npm install --no-audit --no-fund
-      - name: Package Windows app
+      - name: Package unpacked Windows folder
         working-directory: platforms
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
         run: npm run desktop:pack
       - uses: actions/upload-artifact@v4
         with:
-          name: meta-games-windows-candidate
-          path: platforms/release/*.exe
+          name: meta-games-windows-steampipe
+          path: platforms/release/win-unpacked
           if-no-files-found: error
+
+  steam-upload:
+    needs: steam-windows
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: meta-games-windows-steampipe
+          path: steam-content
+      - name: Detect Steam secrets
+        id: steam
+        env:
+          STEAM_USERNAME: ${{ secrets.STEAM_USERNAME }}
+          STEAM_APP_ID: ${{ secrets.STEAM_APP_ID }}
+          STEAM_DEPOT_ID: ${{ secrets.STEAM_DEPOT_ID }}
+          STEAM_CONFIG_VDF: ${{ secrets.STEAM_CONFIG_VDF }}
+        run: |
+          if [ -z "$STEAM_USERNAME" ] || [ -z "$STEAM_APP_ID" ] || [ -z "$STEAM_DEPOT_ID" ] || [ -z "$STEAM_CONFIG_VDF" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "Steam secrets are not configured; skipping upload."
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Upload to SteamPipe beta
+        if: steps.steam.outputs.skip != 'true'
+        env:
+          STEAM_USERNAME: ${{ secrets.STEAM_USERNAME }}
+          STEAM_PASSWORD: ${{ secrets.STEAM_PASSWORD }}
+          STEAM_APP_ID: ${{ secrets.STEAM_APP_ID }}
+          STEAM_DEPOT_ID: ${{ secrets.STEAM_DEPOT_ID }}
+          STEAM_CONFIG_VDF: ${{ secrets.STEAM_CONFIG_VDF }}
+          STEAM_CONTENT_ROOT: ${{ github.workspace }}/steam-content
+          STEAM_WORKDIR: ${{ github.workspace }}/.steam-upload
+          STEAM_BUILD_DESC: META GAMES ${{ github.sha }}
+        run: bash platforms/scripts/steam-upload.sh
+      - name: Optionally request public/default
+        if: steps.steam.outputs.skip != 'true'
+        env:
+          STEAM_PROMOTE_PUBLIC: ${{ github.event_name == 'workflow_dispatch' && inputs.promote_public && 'true' || secrets.STEAM_PROMOTE_PUBLIC }}
+          STEAM_PUBLISHER_WEB_API_KEY: ${{ secrets.STEAM_PUBLISHER_WEB_API_KEY }}
+          STEAM_CONFIRM_STEAMID: ${{ secrets.STEAM_CONFIRM_STEAMID }}
+          STEAM_APP_ID: ${{ secrets.STEAM_APP_ID }}
+          STEAM_WORKDIR: ${{ github.workspace }}/.steam-upload
+        run: bash platforms/scripts/steam-set-public.sh
+
   android-debug:
     runs-on: ubuntu-latest
     steps:

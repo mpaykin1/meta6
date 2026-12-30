@@ -14,14 +14,12 @@ const webRoot = app.isPackaged
   ? path.join(process.resourcesPath, 'web')
   : path.resolve(__dirname, '..', 'dist', 'www');
 
-const adHosts = [
-  'doubleclick.net', 'googlesyndication.com', 'googleadservices.com',
-  'adsterra.com', 'highperformanceformat.com', 'profitableratecpm.com',
-  'monetag.com', 'propellerads.com', 'popcash.net'
-];
-function hasAdHost(host) {
-  return adHosts.some((domain) => host === domain || host.endsWith('.' + domain));
+const allowedPermissions = new Set(['fullscreen', 'pointerLock']);
+
+function isHttp(url) {
+  return url.protocol === 'http:' || url.protocol === 'https:';
 }
+
 function localFileFromUrl(raw) {
   const url = new URL(raw);
   if (url.protocol !== 'app:' || url.host !== 'meta-games') return null;
@@ -43,16 +41,19 @@ app.whenReady().then(async () => {
     return net.fetch(pathToFileURL(file).toString(), { bypassCustomProtocolHandlers: true });
   });
 
-  // Steam edition must never display or reward viewing ads.
+  // Steam edition is fully offline: no GitHub Pages, CDN, fonts, ads or extra downloads.
   session.defaultSession.webRequest.onBeforeRequest((details, callback) => {
     try {
       const url = new URL(details.url);
-      callback({ cancel: (url.protocol === 'http:' || url.protocol === 'https:') && hasAdHost(url.hostname.toLowerCase()) });
+      callback({ cancel: isHttp(url) });
     } catch {
       callback({ cancel: true });
     }
   });
-  session.defaultSession.setPermissionRequestHandler((_wc, _permission, callback) => callback(false));
+  session.defaultSession.setPermissionRequestHandler((_wc, permission, callback) => {
+    callback(allowedPermissions.has(permission));
+  });
+  session.defaultSession.setPermissionCheckHandler((_wc, permission) => allowedPermissions.has(permission));
 
   const window = new BrowserWindow({
     width: 1280,
@@ -68,6 +69,13 @@ app.whenReady().then(async () => {
       nodeIntegration: false,
       webSecurity: true,
       preload: path.join(__dirname, 'preload.cjs')
+    }
+  });
+
+  window.webContents.on('before-input-event', (event, input) => {
+    if (input.type === 'keyDown' && input.key === 'F11') {
+      window.setFullScreen(!window.isFullScreen());
+      event.preventDefault();
     }
   });
 
