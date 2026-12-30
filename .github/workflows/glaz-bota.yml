@@ -24,7 +24,7 @@ jobs:
         with: { fetch-depth: 0 }
       - name: Бот из скила game-repair-boost (mpaykin1/skills, main)
         uses: actions/checkout@v4
-        with: { repository: mpaykin1/skills, ref: main, path: .glaz/skills, sparse-checkout: packages/game-repair-boost }
+        with: { repository: mpaykin1/skills, ref: claude/project-thread-etfwej, path: .glaz/skills, sparse-checkout: packages/game-repair-boost }
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
       - name: Playwright, Chromium, WebKit и опенсорсы проверки (в игру не попадают)
@@ -39,7 +39,7 @@ jobs:
       - name: Визуальная проверка изменённых игр
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
-          GAMES: ${{ github.event.inputs.games }}
+          GAMES: ${{ github.event.inputs.games || 'games/twilight-isles/glaz-test-broken.html observer-world-en-v7/index.html games/twilight-isles/index.html ashen-sumerek/index.html games/broken-city/index.html underwater-world/index.html' }}
           MODE: ${{ github.event.inputs.mode }}
         run: |
           set -u; fail=0; V="$PWD/.glaz/skills/packages/game-repair-boost/skills/game-repair-boost/scripts/visual.mjs"
