@@ -1,8 +1,14 @@
 <!doctype html><html><head><script>/* ИСПОРЧЕНО НАРОЧНО — временная копия для проверки «глаза бота», в main не вливается */
 (() => { const d = window.__THREE_DEVTOOLS__ || (window.__THREE_DEVTOOLS__ = new EventTarget()); let done = false, n = 0;
-  d.addEventListener('observe', e => { const s = e.detail; if (!s || !s.isScene) return; const t0 = performance.now();
-    const tick = () => { if (!done && performance.now() - t0 > 1500) { let m = null; s.traverse(o => { if (!m && o.isMesh && !o.isInstancedMesh && o.visible && o.geometry && o.parent) m = o; });
-        if (m) { const c = new m.constructor(m.geometry, m.material); c.position.copy(m.position); c.quaternion.copy(m.quaternion); c.scale.copy(m.scale); m.parent.add(c); done = true; } }
+  let t0 = 0; for (const k of ['pointerdown', 'keydown']) addEventListener(k, () => { t0 = t0 || performance.now(); }, true);
+  d.addEventListener('observe', e => { const s = e.detail; if (!s || !s.isScene) return;
+    let c = null, cand = null; const shown = o => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
+    const ok = o => o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh && o !== c && shown(o) && o.geometry && o.parent && !Array.isArray(o.material) && !o.material.transparent;
+    const tick = () => { const t = t0 ? performance.now() - t0 : 0;
+      if (t > 1500 && !cand) { cand = new Map(); s.traverse(o => { if (ok(o)) { o.updateMatrixWorld(); cand.set(o, o.matrixWorld.elements.join()); } }); }
+      if (t > 2000 && cand && !(c && c.parent && shown(c))) { if (c && c.parent) c.parent.remove(c); let m = null;   // неподвижный предмет — копия встанет ровно на него
+        for (const [o, k] of cand) { o.updateMatrixWorld(); if (ok(o) && o.matrixWorld.elements.join() === k) { m = o; break; } }
+        if (m) { c = new m.constructor(m.geometry, m.material); c.position.copy(m.position); c.quaternion.copy(m.quaternion); c.scale.copy(m.scale); m.parent.add(c); window.__injected = m.name || m.geometry.type; } }
       requestAnimationFrame(tick); }; requestAnimationFrame(tick); });
   addEventListener('DOMContentLoaded', () => { const b = document.createElement('div'); b.style.cssText = 'position:fixed;left:120px;top:300px;width:150px;height:150px;background:#ffe14a;z-index:99;pointer-events:none';
     document.body.appendChild(b); const f = () => { b.style.visibility = (n++ % 2) ? 'hidden' : 'visible'; requestAnimationFrame(f); }; requestAnimationFrame(f); }); })();</script>
